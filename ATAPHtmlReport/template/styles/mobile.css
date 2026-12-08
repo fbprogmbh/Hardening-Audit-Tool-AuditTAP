@@ -1,0 +1,40 @@
+@media (max-width: 1300px) {
+ 
+      #dashboard + .dashboard-grid {
+
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap:4px;
+
+    }
+    .content{
+        padding: 8px;
+        overflow-x: hidden;
+    }
+    .page-header {
+        flex-wrap: wrap;
+        row-gap: 8px;
+    }
+    .tile.risk,
+    .tile-full {
+        grid-column: 1 / -1;
+
+    }
+.sidebar{
+    background-color:transparent!important;
+}
+    .info-row {
+        width: 100%;
+        max-width: 800px;
+    }
+    .contact-grid {
+        align-items: stretch;
+    }
+    .system-info-list {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    .risk-body {
+        margin-top: -0px;
+    }
+}

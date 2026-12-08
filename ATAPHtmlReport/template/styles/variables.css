@@ -1,0 +1,65 @@
+:root {
+    --bg-sidebar: transparent;
+    --bg-canvas: #ececec;
+    --bg-body: #f6f6f6;
+    --bg-tile: #ffffff;
+    --bg-alternate: #f9f9f9;
+    --bg-dark: #1e0000;
+    --bg-white: #ffffff;
+    --stroke-color: #d1d1d1;
+    --fb-pro: #cc3d3d;
+    --green: #28b915;
+    --yellow: #da9827;
+    --red: #e01b24;
+    --pink: #f22953;
+    --purple: #8b5cf6;
+     --blue: #4c48be;
+    --button-text: #484343;
+    --c-dot: #0f172a;
+    --c-text: #0f172a;
+    --c-text-rgb: 15, 23, 42;
+    --c-muted: #484343;
+
+    --c-passed: #12b07b;
+    --c-failed: #da353d;
+    --c-warning: #f59e0b;
+    --c-unknown: #cbd5e1;
+
+    --border-light: rgba(0, 0, 0, 0.1);
+    --border-hard: rgba(0, 0, 0, 0.5);
+    --border-black: rgba(0, 0, 0, 1);
+
+
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.07rem;
+    --text-xl: 1.375rem;
+    --text-2xl: 1.75rem;
+    --weight-mid: 400;
+    --weight-bold: 600;
+
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --shadow-hard: 0 2px 2px oklch(0 0 0 / 0.02), 0 2px 6px oklch(0 0 0 / 0.02);
+    --shadow-tile: inset 0 0 0 1px #fff,
+0 0 2px rgba(0, 0, 0, 0.02),
+0 2px 10px rgba(0, 0, 0, 0.01);
+    --shadow-realistic:
+        0 1px 1px rgba(0, 0, 0, 0.07), 0 2px 2px rgba(0, 0, 0, 0.06),
+        0 4px 4px rgba(0, 0, 0, 0.05), 0 8px 8px rgba(0, 0, 0, 0.04),
+        0 16px 16px rgba(0, 0, 0, 0.03);
+
+
+    --tint-weak: rgba(var(--c-text-rgb), 0.05);
+    --tint-medium: rgba(var(--c-text-rgb), 0.1);
+    --tint-strong: rgba(var(--c-text-rgb), 0.16);
+
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 26px;
+    --btn-padding: 8px 12px;
+}

@@ -1,0 +1,62 @@
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-sidebar: #131215;
+    --bg-canvas: #0d0c0f;
+    --bg-body: #131215;
+    --bg-tile: #2b292e;
+    --bg-alternate: #36343a;
+    --bg-dark: #1e0000;
+    --bg-white: #ffffff;
+    --stroke-color: #49454e;
+    --fb-pro: #e06c6c;
+    --green: #10b981;
+    --yellow: #f59f0a;
+    --red: #e6535a;
+    --pink: #f22953;
+    --purple: #8b5cf6;
+    --button-text: #e0cfff;
+    --c-dot: #0f172a;
+    --c-text: #ffffff;
+    --c-text-rgb: 255, 255, 255;
+    --c-muted: #d8d8e1;
+
+    --c-passed: #10b981;
+    --c-failed: #e93f48;
+    --c-warning: #f59e0b;
+    --c-unknown: #5f5f5f;
+
+    --border-light: rgba(255, 255, 255, 0.157);
+    --border-black: rgba(0, 0, 0, 1);
+
+
+    --shadow-tile: inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+        0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px rgba(0, 0, 0, 0.25);
+    --shadow-hard: 0 2px 2px rgba(0, 0, 0, 0.25), 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+:root[data-theme="dark"] .logo .logo-light {
+    display: none;
+}
+
+:root[data-theme="dark"] .logo .logo-dark {
+    display: block;
+}
+
+:root[data-theme="dark"] .table-filter::placeholder {
+    color: white;
+}
+
+:root[data-theme="dark"] .axis-label-y,
+:root[data-theme="dark"] .axis-label-x {
+    opacity: 0.5;
+}
+
+:root[data-theme="dark"] .export-menu {
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+}
+
+/* red fill on red is unreadable so only the text is colored */
+:root[data-theme="dark"] tr .bg-failed {
+    background-color: color-mix(in srgb, var(--c-failed) 12%, transparent);
+    color: color-mix(in srgb, var(--c-failed) 55%, white) !important;
+}
