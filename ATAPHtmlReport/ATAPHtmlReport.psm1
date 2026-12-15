@@ -549,6 +549,16 @@ function Get-ATAPHtmlReport {
 		$reportHtml = [regex]::Replace($reportHtml, '>\s+<', '><')
 
 		$reportHtml = ConvertTo-SingleFileHtml -Html $reportHtml
+		#Fix for the script crashing when filename is empty
+		if ([string]::IsNullOrWhiteSpace($Path)) {
+    		$fileName = $ReportTitle -replace '[^\p{L}\p{N}._-]', '_'
+    		$Path = Join-Path (Get-Location).Path "$fileName.html"
+		}
+		#If filename is still empty, use a generic one
+		if ([string]::IsNullOrWhiteSpace($Path)) {
+    		$Path = Join-Path (Get-Location).Path 'AuditTAP-Report.html'
+		}
+
 		$outputDirectory = Split-Path -Parent $Path
 		if ($outputDirectory -and -not (Test-Path $outputDirectory)) {
 			New-Item -ItemType Directory -Force -Path $outputDirectory | Out-Null

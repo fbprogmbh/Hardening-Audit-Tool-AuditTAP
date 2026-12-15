@@ -60,3 +60,11 @@
     background-color: color-mix(in srgb, var(--c-failed) 12%, transparent);
     color: color-mix(in srgb, var(--c-failed) 55%, white) !important;
 }
+
+
+
+
+:root[data-theme="dark"] .fblogo{
+filter:invert(1);
+
+}

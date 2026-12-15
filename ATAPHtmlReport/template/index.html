@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
     <head>
-        <meta charset="UTF-8" />
+        <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>{{TITLE}}</title>
         <link rel="stylesheet" href="styles/variables.css" />
@@ -149,10 +149,10 @@
                         aria-label="Switch to dark mode"
                         title="Switch theme"
                     >
-                        <svg class="theme-icon theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 19a1 1 0 0 1 .993.883L13 20v1a1 1 0 0 1-1.993.117L11 21v-1a1 1 0 0 1 1-1m6.313-2.09l.094.083l.7.7a1 1 0 0 1-1.32 1.497l-.094-.083l-.7-.7a1 1 0 0 1 1.218-1.567zm-11.306.083a1 1 0 0 1 .083 1.32l-.083.094l-.7.7a1 1 0 0 1-1.497-1.32l.083-.094l.7-.7a1 1 0 0 1 1.414 0M4 11a1 1 0 0 1 .117 1.993L4 13H3a1 1 0 0 1-.117-1.993L3 11zm17 0a1 1 0 0 1 .117 1.993L21 13h-1a1 1 0 0 1-.117-1.993L20 11zM6.213 4.81l.094.083l.7.7a1 1 0 0 1-1.32 1.497l-.094-.083l-.7-.7A1 1 0 0 1 6.11 4.74zm12.894.083a1 1 0 0 1 .083 1.32l-.083.094l-.7.7a1 1 0 0 1-1.497-1.32l.083-.094l.7-.7a1 1 0 0 1 1.414 0M12 2a1 1 0 0 1 .993.883L13 3v1a1 1 0 0 1-1.993.117L11 4V3a1 1 0 0 1 1-1m0 5a5 5 0 1 1-4.995 5.217L7 12l.005-.217A5 5 0 0 1 12 7"/></svg>
-                        <svg class="theme-icon theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.992a10 10 0 1 0 9.236 13.838c.341-.82-.476-1.644-1.298-1.31a6.5 6.5 0 0 1-6.864-10.787l.077-.08c.551-.63.113-1.653-.758-1.653h-.266l-.068-.006z"/></svg>
-                        <span class="theme-label theme-label-light">Light</span>
-                        <span class="theme-label theme-label-dark">Dark</span>
+                        <svg class="theme-icon theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 19a1 1 0 0 1 .993.883L13 20v1a1 1 0 0 1-1.993.117L11 21v-1a1 1 0 0 1 1-1m6.313-2.09l.094.083l.7.7a1 1 0 0 1-1.32 1.497l-.094-.083l-.7-.7a1 1 0 0 1 1.218-1.567zm-11.306.083a1 1 0 0 1 .083 1.32l-.083.094l-.7.7a1 1 0 0 1-1.497-1.32l.083-.094l.7-.7a1 1 0 0 1 1.414 0M4 11a1 1 0 0 1 .117 1.993L4 13H3a1 1 0 0 1-.117-1.993L3 11zm17 0a1 1 0 0 1 .117 1.993L21 13h-1a1 1 0 0 1-.117-1.993L20 11zM6.213 4.81l.094.083l.7.7a1 1 0 0 1-1.32 1.497l-.094-.083l-.7-.7A1 1 0 0 1 6.11 4.74zm12.894.083a1 1 0 0 1 .083 1.32l-.083.094l-.7.7a1 1 0 0 1-1.497-1.32l.083-.094l.7-.7a1 1 0 0 1 1.414 0M12 2a1 1 0 0 1 .993.883L13 3v1a1 1 0 0 1-1.993.117L11 4V3a1 1 0 0 1 1-1m0 5a5 5 0 1 1-4.995 5.217L7 12l.005-.217A5 5 0 0 1 12 7"/></svg>
+                        <svg class="theme-icon theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.992a10 10 0 1 0 9.236 13.838c.341-.82-.476-1.644-1.298-1.31a6.5 6.5 0 0 1-6.864-10.787l.077-.08c.551-.63.113-1.653-.758-1.653h-.266l-.068-.006z"/></svg>
+                        <span class="theme-label theme-label-light">Dark</span>
+                        <span class="theme-label theme-label-dark">Light</span>
                     </button>
                     <details class="export-wrapper">
                         <summary class="copy-button" aria-label="Export">
@@ -517,12 +517,12 @@
                     </div>
 
                     <div class="benchmark-sources">
-                        <p class="benchmark-sources-title">Based on</p>
+                        
                         <!--#REPEAT:SUBBENCHMARK-->
-                        <p>
-                            <span class="benchmark-sources-name">{{ENTRY_SUBBENCHMARK_NAME}}</span>
-                            - {{ENTRY_SUBBENCHMARK_SOURCE}}
-                            <span class="source-hash">{{ENTRY_SUBBENCHMARK_HASH}}</span>
+                        <p class="benchmark-source-container">
+                            <span class="benchmark-sources-name">{{ENTRY_SUBBENCHMARK_NAME}}
+                            - {{ENTRY_SUBBENCHMARK_SOURCE}}</span>
+                            <span class="source-hash">Comparison hash: <br> {{ENTRY_SUBBENCHMARK_HASH}}</span>
                         </p>
                         <!--#END:SUBBENCHMARK-->
                     </div>
@@ -674,7 +674,7 @@
             </div>
 
             <h1 id="about">About</h1>
-            <div class="dashboard-grid">
+             <div class="dashboard-grid">
                 <div class="tile risk hideprint">
                     <h2>
                         <svg
@@ -698,28 +698,28 @@
                         About Us
                     </h2>
 
-                    <p>What sets FB Pro GmbH apart:</p>
+                
 
                     <div class="status-section about-block">
-                        <h3>What we want</h3>
+                           <img src="img/fbpro-logo-black.webp" class="fblogo">
                         <p class="status-details">
-                            We protect our customers' data and information, which also helps keep the internet safe.
-                        </p>
-                    </div>
+                        FB Pro GmbH is one of Europe’s leading providers and specialists in system hardening. This preventive security measure reduces the attack surface and proactively protects your IT systems against cyberattacks.
 
-                    <div class="status-section about-block">
-                        <h3>How we do it</h3>
-                        <p class="status-details">
-                            We build IT security for our customers. We use current technology and automate as much as we can.
+Our hardening solutions are standardized and automated. This enables companies, public authorities, financial service providers, and organizations – including those in the KRITIS sector – to significantly reduce their risks. At the same time, they efficiently comply with regulatory requirements such as NIS2, BSI-KritisV, ISO 27001, and DORA. </div>
+<div class="status-section about-block">
+ </p><p class="status-details">
+From analysis through conception and implementation to ongoing system hardening: Our team is committed to supporting our customers every step of the way. We can also provide the operation of the hardening solutions as a managed service upon request.   
                         </p>
+                          </div>
+                        <div class="status-section about-block">
+ </p><p class="status-details">
+                        <div class="seal-container">      
+                        <img src="img/teletrust.webp" class="seal">
+                        <img src="img//bitmi-europe.webp" class="seal"></div>
+                  </p>
+                  
                     </div>
-
-                    <div class="status-section about-block">
-                        <h3>What is hardening?</h3>
-                        <p class="status-details">
-                            Hardening means removing everything a system does not need, so that fewer features can be attacked. It covers services, permissions, ports and settings.
-                        </p>
-                    </div>
+                    
                 </div>
 
                 <div class="tile risk">
@@ -750,10 +750,10 @@
                                 />
                             </g>
                         </svg>
-
+ 
                         Contact Information
                     </h2>
-
+              
                     <div class="system-info-list contact-grid">
                         <div class="info-row">
                             <span>Company</span>
@@ -795,14 +795,15 @@
 
                     <div class="status-section about-block contact-cta">
                         <h3>Can we help you?</h3>
+                          <a href="mailto:kundenbetreuung@fb-pro.com"  class="prominent-btn btn-primary"
+                            >Contact us for further information</a
+                        >
                         <p class="status-details">
                             Do you need support with system hardening? Our team
                             of system hardening experts will be happy to assist
                             you.
                         </p>
-                        <a href="mailto:info@fb-pro.com" class="btn-primary"
-                            >Contact us for a no-obligation inquiry!</a
-                        >
+                      
                     </div>
                 </div>
             </div>

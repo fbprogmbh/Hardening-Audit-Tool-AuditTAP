@@ -280,6 +280,7 @@ h3 {
     display: flex;
     flex-direction: column;
     gap: 12px;
+    
 }
 
 
@@ -296,17 +297,16 @@ h3 {
 
 .contact-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+   
     column-gap: 40px;
+    margin-top: 10%;
 }
 
-.contact-grid .info-row:nth-child(n + 3) {
-    padding-bottom: 0;
-    border-bottom: none;
-}
+
 
 .contact-cta {
     margin-top: auto;
+     text-align: center;
 }
 
 .info-row {
@@ -316,7 +316,7 @@ h3 {
     align-items: start;
     line-height: 1em;
     width: 100%;
-    padding: 5px 0;
+    padding: 8px 0px;
     border-bottom: 1px solid var(--border-light);
 }
 
@@ -414,12 +414,13 @@ h3 {
    background-color: oklch(from var(--c-failed) calc(l + 0.15) c h / 30%);
     outline: 1px solid var(--c-failed);
     width: fit-content;
-    padding: 4px 8px;
+    padding: 4px 8px 6px 8px;
     border-radius: var(--radius-sm);
     display: inline-flex;
     align-items: center;
     gap: 6px;
     line-height: 1;
+    
 }
 
 .status.low {
@@ -430,10 +431,11 @@ h3 {
 
 /* hidden unless the level is high or critical */
 .status svg {
-    display: none;
+    display:none;
     width: 18px;
     height: 18px;
     flex-shrink: 0;
+    transform: translate(0, 0.7px);
 }
 
 .status.has-alert svg {
@@ -754,12 +756,26 @@ box-shadow: var(--shadow-hard);
 }
 
 .benchmark-sources {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+ display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+    column-gap: 16px;
+    row-gap: 16px;
     margin-top: 24px;
     padding-top: 16px;
     border-top: 1px solid var(--border-light);
+
+
+}
+
+.source-hash {
+    display: block;
+    color: var(--c-muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: var(--text-xs);
+    overflow-wrap: anywhere;
+    border-top: 1px solid var(--border-light);
+         padding: 8px;
+            background-color: var(--bg-alternate);
 }
 
 .benchmark-sources p {
@@ -777,6 +793,16 @@ box-shadow: var(--shadow-hard);
 .benchmark-sources-name {
     color: var(--c-text);
     font-weight: var(--weight-mid);
+        margin: 8px!important;
+       display: block;
+}
+
+.benchmark-source-container{
+ border: 1px solid var(--border-light);
+
+ border-radius: var(--radius-sm);
+ background-color: var(--bg-tile);
+ margin-top:8px;
 }
 
 /* keeps bars level when a name wraps */
@@ -784,22 +810,7 @@ box-shadow: var(--shadow-hard);
     margin-top: auto;
 }
 
-.benchmark-toggle {
-    position: absolute;
-    top: 20px;
-    right: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 4px;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--c-muted);
-    font-size: var(--text-lg);
-    cursor: pointer;
-    transition: color 0.15s ease, background-color 0.15s ease;
-}
+
 
 .benchmark-toggle:hover {
     color: var(--c-text);
@@ -862,23 +873,15 @@ box-shadow: var(--shadow-hard);
     display: none;
 }
 
-.source-hash {
-    display: block;
-    color: var(--c-muted);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.65rem;
-    letter-spacing: 0.02em;
-    overflow-wrap: anywhere;
-}
+
 
 .source-hash:empty {
     display: none;
 }
 
-.benchmark-pin {
+.benchmark-pin, .benchmark-toggle {
     position: absolute;
     top: 20px;
-    right: 30px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -892,6 +895,12 @@ box-shadow: var(--shadow-hard);
     transition: color 0.15s ease, background-color 0.15s ease;
 }
 
+.benchmark-toggle {
+    right: 0;
+}
+.benchmark-pin{
+     right: 30px;
+}
 .benchmark-pin:hover {
     color: var(--c-text);
     background-color: var(--bg-alternate);
@@ -1208,6 +1217,7 @@ tr .bg-unknown {
     text-align: center;
     border-radius: 50%;
     transform: translate(-50%, -50%);
+    filter: drop-shadow(0px 2px 2px rgba(0,0,0,0.2));
 }
 
 .dotimg {
@@ -1525,4 +1535,42 @@ tr.row-alt {
 
 .back-to-top:hover {
     color: var(--fb-pro);
+}
+
+.prominent-btn{
+    padding:16px!important;
+    width:50%;
+    max-width: 300px;
+    margin: 16px auto;
+     border: 1px solid var(--border-light);
+background-color: var(--fb-pro);
+color:white;
+
+}
+
+.prominent-btn:hover{
+    background-color: var(--red);
+}
+
+.seal{
+width: 150px;
+height: auto;
+padding:8px;
+border-radius: var(--radius-sm);
+overflow: hidden;
+background-color: white;
+border: 1px solid var(--border-light);
+object-fit: contain;
+}
+
+.seal-container{
+      display: flex;
+  grid-gap:10px;
+ flex-direction: row;
+ margin: 0 auto 32px auto;
+}
+
+.fblogo{
+    max-width: 180px;
+    margin: 16px auto;
 }
