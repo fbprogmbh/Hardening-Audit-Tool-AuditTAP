@@ -542,7 +542,7 @@ function Get-ATAPHtmlReport {
 			SUBBENCHMARK       = $subBenchmarks
 			DETAIL_ROW         = $detailRows
 		}
-		$templateHtml = Get-Content (Join-Path $TemplateRoot 'index.html') -Raw
+		$templateHtml = Get-Content (Join-Path $TemplateRoot 'index.html') -Raw -Encoding UTF8
 		$reportHtml = Invoke-ReportTemplate -Html $templateHtml -Model $model
 
 		# Strip the template indentation which is about 40 percent of a full report
