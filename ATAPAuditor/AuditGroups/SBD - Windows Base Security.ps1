@@ -341,7 +341,7 @@ $RootPath = Split-Path $RootPath -Parent
 				}
 			}
 			$tdiff = New-TimeSpan -ErrorAction Stop -Start $startdate -End (Get-Date)
-			$status = switch ($tdiff.Hours) {
+			$status = switch ($tdiff.TotalHours) {
 				{ ($PSItem -ge 0) -and ($PSItem -le 24) } {
 					@{
 						Message = "Compliant"
@@ -376,7 +376,7 @@ $RootPath = Split-Path $RootPath -Parent
 	Task = "Check if the last successful installation of updates was in the past 5 days." # Windows defender definitions do count as updates
 	Test = {
 		try {
-			$startdateObjects = get-wmiobject -class win32_quickfixengineering | Sort-Object -Property InstalledOn -Descending -ErrorAction Stop
+			$startdateObjects = @(get-wmiobject -class win32_quickfixengineering | Sort-Object -Property InstalledOn -Descending -ErrorAction Stop)
 			$startdate = $startdateObjects[0].InstalledOn
 			if ($null -eq $startdate) {
 				$startdate = (New-Object -com "Microsoft.Update.AutoUpdate").Results.LastInstallationSuccessDate
@@ -388,14 +388,14 @@ $RootPath = Split-Path $RootPath -Parent
 				}
 			}
 			$tdiff = New-TimeSpan -Start $startdate -End (Get-Date)
-			if ($tdiff.Days -ge 5) {
+			if ($tdiff.Days -le 5) {
 				return @{
 					Message = "Compliant"
 					Status  = "True"
 				}
 			}
 			else {
-				$status = switch ($tdiff.Hours) {
+				$status = switch ($tdiff.TotalHours) {
 					{ ($PSItem -ge 0) -and ($PSItem -le 24 * 5) } {
 						return @{
 							Message = "Compliant"

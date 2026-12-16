@@ -265,7 +265,7 @@ if ($domainRole -ge 4) {
     }
 }
 [AuditTest] @{
-    Id   = "18.3.3"
+    Id   = "18.3.4"
     Task = "Ensure 'Configure SMB v1 server' is set to 'Disabled'"
     Test = {
         try {
@@ -2407,7 +2407,7 @@ if ($domainRole -ge 4) {
             }
     
             #check if insecure or weak cipher is inside value
-            $regValues = $regValue.Split(',')
+            $regValues = $regValue.Functions.Split(',')
             $regValues = $regValues -replace ' ', ''
             $weakRulesFound = @()
             $insecureRulesFound = @()
@@ -2446,10 +2446,19 @@ if ($domainRole -ge 4) {
                 }
             }
         }
-        catch {
-            $regValue = Get-ItemProperty -ErrorAction Stop `
-                -Path "Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Cryptography\Configuration\Local\SSL\00010002" `
-                -Name "Functions"
+        catch [System.Management.Automation.PSArgumentException], [System.Management.Automation.ItemNotFoundException] {
+            #No cipher suite order policy found, check local configuration
+            try {
+                $regValue = Get-ItemProperty -ErrorAction Stop `
+                    -Path "Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Cryptography\Configuration\Local\SSL\00010002" `
+                    -Name "Functions"
+            }
+            catch [System.Management.Automation.PSArgumentException], [System.Management.Automation.ItemNotFoundException] {
+                return @{
+                    Message = "Registry value not found."
+                    Status  = "False"
+                }
+            }
             $reference = "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384,TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256,TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384,TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256"
             $res = $regValue.Functions.GetType().Name
     
@@ -2462,7 +2471,7 @@ if ($domainRole -ge 4) {
             }
     
             #check if insecure or weak cipher is inside value
-            $regValues = $regValue -replace ' ', ''
+            $regValues = $regValue.Functions -replace ' ', ''
             $weakRulesFound = @()
             $insecureRulesFound = @()
             foreach ($element in $regValues) {
