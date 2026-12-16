@@ -4641,7 +4641,7 @@ $WINSStatus = (Get-WindowsFeature -Name WINS).Installed
                 $array = $regValue.Split(',') | ForEach-Object{ $_.Trim() }
     
                 $missingElements = @()
-                $elementsToCheck = @("RequireMutualAuthentication=1", "RequireIntegrity=1", "Require Privacy")
+                $elementsToCheck = @("RequireMutualAuthentication=1", "RequireIntegrity=1", "RequirePrivacy=1")
                 foreach ($element in $elementsToCheck) {
                     if ($array -notcontains $element) {
                         $missingElements += $element
@@ -4693,7 +4693,7 @@ $WINSStatus = (Get-WindowsFeature -Name WINS).Installed
                 $array = $regValue.Split(',') | ForEach-Object{ $_.Trim() }
     
                 $missingElements = @()
-                $elementsToCheck = @("RequireMutualAuthentication=1", "RequireIntegrity=1", "Require Privacy")
+                $elementsToCheck = @("RequireMutualAuthentication=1", "RequireIntegrity=1", "RequirePrivacy=1")
                 foreach ($element in $elementsToCheck) {
                     if ($array -notcontains $element) {
                         $missingElements += $element
@@ -4988,9 +4988,9 @@ $WINSStatus = (Get-WindowsFeature -Name WINS).Installed
                 -Name "fMinimizeConnections" `
                 | Select-Object -ExpandProperty "fMinimizeConnections"
         
-            if ($null -eq $regValue -or $regValue -gt 3 -or $regValue -lt 1) {
+            if ($regValue -ne 3) {
                 return @{
-                    Message = "Registry value is '$regValue'. Expected: 1-3"
+                    Message = "Registry value is '$regValue'. Expected: 3"
                     Status = "False"
                 }
             }

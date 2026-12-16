@@ -518,9 +518,9 @@ $windefrunning = CheckWindefRunning
                 -Name "MaxDevicePasswordFailedAttempts" `
             | Select-Object -ExpandProperty "MaxDevicePasswordFailedAttempts"
 
-            if (($regValue -gt 10 -or $regValue -le 3)) {
+            if (($regValue -gt 10 -or $regValue -le 0)) {
                 return @{
-                    Message = "Registry value is '$regValue'. Expected: x <= 10 and x > 3"
+                    Message = "Registry value is '$regValue'. Expected: x <= 10 and x > 0"
                     Status  = "False"
                 }
             }
@@ -6139,9 +6139,9 @@ $windefrunning = CheckWindefRunning
                 -Name "fMinimizeConnections" `
             | Select-Object -ExpandProperty "fMinimizeConnections"
 
-            if ($null -eq $regValue -or 0 -eq $regValue -or $regValue -gt 3) {
+            if ($regValue -ne 3) {
                 return @{
-                    Message = "Registry value is '$regValue'. Expected: 1-3"
+                    Message = "Registry value is '$regValue'. Expected: 3"
                     Status  = "False"
                 }
             }
@@ -12577,6 +12577,12 @@ $windefrunning = CheckWindefRunning
                 0 = "Don't notify"
                 1 = "Always notify"
                 2 = "Notify once"
+            }
+            if ($regValue -ne 1) {
+                return @{
+                    Message = "Registry value is '$regValue'. Expected: 1"
+                    Status  = "False"
+                }
             }
             return @{
                 Message = "Compliant. Following setting is set: " + $idMapping[$regValue]

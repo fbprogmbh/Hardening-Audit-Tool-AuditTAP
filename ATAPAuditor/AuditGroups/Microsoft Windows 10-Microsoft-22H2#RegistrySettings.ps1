@@ -2482,9 +2482,10 @@ $windefrunning = CheckWindefRunning
                 -Name "\\*\SYSVOL" `
             | Select-Object -ExpandProperty "\\*\SYSVOL"
         
-            if ($regValue -notmatch "^(?:RequireMutualAuthentication=1,\s*RequireIntegrity=1|RequireIntegrity=1,\s*RequireMutualAuthentication=1)$") {
+            $array = $regValue.Split(',') | ForEach-Object { $_.Trim() }
+            if (($array -notcontains "RequireMutualAuthentication=1") -or ($array -notcontains "RequireIntegrity=1")) {
                 return @{
-                    Message = "Registry value is '$regValue'. Compliant value: 'RequireMutualAuthentication=1'"
+                    Message = "Registry value is '$regValue'. Compliant value: 'RequireMutualAuthentication=1, RequireIntegrity=1'"
                     Status  = "False"
                 }
             }
@@ -2518,9 +2519,10 @@ $windefrunning = CheckWindefRunning
                 -Name "\\*\NETLOGON" `
             | Select-Object -ExpandProperty "\\*\NETLOGON"
         
-            if ($regValue -notmatch "^(?:RequireMutualAuthentication=1,\s*RequireIntegrity=1|RequireIntegrity=1,\s*RequireMutualAuthentication=1)$") {
+            $array = $regValue.Split(',') | ForEach-Object { $_.Trim() }
+            if (($array -notcontains "RequireMutualAuthentication=1") -or ($array -notcontains "RequireIntegrity=1")) {
                 return @{
-                    Message = "Registry value is '$regValue'. Compliant value: 'RequireMutualAuthentication=1'"
+                    Message = "Registry value is '$regValue'. Compliant value: 'RequireMutualAuthentication=1, RequireIntegrity=1'"
                     Status  = "False"
                 }
             }
@@ -4334,9 +4336,9 @@ $windefrunning = CheckWindefRunning
     Task = "Ensure 'Configure SMB v1 server' is set to 'Disabled'"
     Test = {
         try {
-            if ((Get-SmbServerConfiguration -ErrorAction Stop).RequireSecuritySignature -ne $True) {
+            if ((Get-SmbServerConfiguration -ErrorAction Stop).EnableSMB1Protocol -ne $False) {
                 return @{
-                    Message = "RequireSecuritySignature is not set to True"
+                    Message = "EnableSMB1Protocol is not set to False"
                     Status  = "False"
                 }
             }
