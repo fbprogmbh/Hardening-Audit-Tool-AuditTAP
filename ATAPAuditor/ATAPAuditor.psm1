@@ -134,8 +134,9 @@ function Start-ModuleTest {
     )
     process {
 		# Here we handle the behavior when we only need to check for one module
+		# The module only needs to be installed, the reports import it themselves
         if($LookupModule -ne "*"){
-            if($null -eq (Get-Module -Name $LookupModule)){
+            if($null -eq (Get-Module -Name $LookupModule) -and $null -eq (Get-Module -ListAvailable -Name $LookupModule)){
                 return $false
             }
             return $true
@@ -200,15 +201,17 @@ function Get-LicenseStatus {
 
 	
 	# Here we check the slmgr ini files (The translation files), compare the output from the command with this list, and then take the key from that string
-	$found 
+	$found = $null
 	Get-ChildItem C:\Windows\System32\slmgr | ForEach-Object($_){
         $t1 = Get-Content C:\Windows\System32\slmgr\$_\slmgr.ini | Select-String -pattern "LicenseStatus" 
         for ($i = 0; $i -lt $t1.Count; $i++) {
-            $t1[$i].Line = $t1[$i].Line.Replace(".", "").Replace('"', "").Replace("%ENDDATE%", "")
+            $t1[$i].Line = $t1[$i].Line.Replace(".", "").Replace('"', "")
         }
         $t2 = $t1 | ConvertFrom-StringData
         for ($i = 0; $i -lt $t2.Count; $i++) {
-            if($license -match $t2[$i].Values){
+            # The translated text is matched literally from the start, %ENDDATE% (which can also be in the middle) matches the date
+            $text = ([string]$t2[$i].Values).Trim()
+            if($text -ne "" -and $license -match ('^' + [regex]::Escape($text).Replace("%ENDDATE%", ".*"))){
                 $found = $t2[$i].Keys
 				$found > $null # VSCode complains that $found isnt used, soooo, i m using it here to dismiss the complaint
                 break
@@ -221,6 +224,10 @@ function Get-LicenseStatus {
 	$LicenseStatusCache = switch ($found) {
 		"L_MsgLicenseStatusUnlicensed" { "Unlicensed" }
 		"L_MsgLicenseStatusLicensed" { "Licensed" }
+		# Volume (KMS), time-based and automatic VM activation are activated states as well (WMI LicenseStatus 1 = Licensed)
+		"L_MsgLicenseStatusVL" { "Licensed" }
+		"L_MsgLicenseStatusTBL" { "Licensed" }
+		"L_MsgLicenseStatusAVMA" { "Licensed" }
 		"L_MsgLicenseStatusInitialGrace" { "OOBGrace" }
 		"L_MsgLicenseStatusAdditionalGrace" { "OOTGrace" }
 		"L_MsgLicenseStatusNonGenuineGrace" { "NonGenuineGrace" }
@@ -526,10 +533,10 @@ function Get-RSSeverityReport {
 	# gather results of tests and save it in resultTable
 	$resultTable = [ResultTable]::new()
 	foreach ($test in $tests) {
-		if ($test.AuditInfoStatus -eq "True") {
+		if ($test.Status -eq "True") {
 			$resultTable.Success += 1
 		}
-		if ($test.AuditInfostatus -ne "True") {
+		if ($test.Status -ne "True") {
 			$resultTable.Failed += 1
 		}
 	}
@@ -790,7 +797,8 @@ function Invoke-ATAPReport {
 			}
 			catch {
 				Write-Host "Script halted: Exiting..."
-				break
+				# return instead of break: break outside of a loop would also stop the caller's loop
+				return
 			}
 			[Report]$report = (& "$RootPath\Reports\$ReportName.ps1")
 			$report.RSReport = Get-RSFullReport
@@ -807,7 +815,7 @@ function Invoke-ATAPReport {
 		1. ErrorException: $_
 		2. PositionMessage: $($_.InvocationInfo.PositionMessage)
 		3. ReportName: $ReportName"
-		break
+		return
 	}
 	$report.AuditorVersion = $moduleInfo.ModuleVersion
 	return $report
@@ -885,8 +893,13 @@ function Save-ATAPHtmlReport {
 	}
 
 	$parent = $path
-	if ($Path -match ".html") {
+	if ($Path -match '\.html$') {
 		$parent = Split-Path -Path $Path
+		# only a file name was given: use the current directory
+		if ([string]::IsNullOrEmpty($parent)) {
+			$parent = (Get-Location -PSProvider FileSystem).Path
+			$Path = Join-Path -Path $parent -ChildPath $Path
+		}
 	}
 
 	#if input path is not default one
@@ -947,8 +960,8 @@ function Save-ATAPHtmlReport {
 				}
 			}
 			"Microsoft SQL Server 2016" { 
-				if ((Start-ModuleTest "SQLServer") -eq $false) {
-					Write-Warning "SQL Server 2016 Report not executable! SQLServer module not available. Please install this module and try again. Exiting..."
+				if ((Start-ModuleTest "SQLServer") -eq $false -and (Start-ModuleTest "SQLPS") -eq $false) {
+					Write-Warning "SQL Server 2016 Report not executable! SQLServer or SQLPS module not available. Please install one of these modules and try again. Exiting..."
 					return;
 				}
 			}
@@ -969,6 +982,10 @@ function Save-ATAPHtmlReport {
 	}
 
 	$report = Invoke-ATAPReport -ReportName $ReportName 
+	# no report was produced (script halted or report not found)
+	if ($null -eq $report) {
+		return
+	}
 	#hashes for each recommendation
 	if (!$isUnix) {
 		$SystemInformation.SoftwareInformation.LicenseStatus = Get-LicenseStatus

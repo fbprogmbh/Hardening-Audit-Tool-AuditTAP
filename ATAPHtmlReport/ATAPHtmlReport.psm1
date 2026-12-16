@@ -258,6 +258,7 @@ function Join-ATAPReportStatus {
 	[OutputType([string])]
 	param(
 		[Parameter(Mandatory = $true)]
+		[AllowEmptyCollection()]
 		[string[]]
 		$Statuses
 	)
@@ -296,12 +297,36 @@ function htmlElement {
 
 	$htmlAttributes = @()
 	foreach ($attribute in $Attributes.GetEnumerator()) {
-		$htmlAttributes += '{0}="{1}"' -f $attribute.Name, $attribute.Value
+		$htmlAttributes += '{0}="{1}"' -f $attribute.Name, [System.Net.WebUtility]::HtmlEncode($attribute.Value)
 	}
 
 	[string[]]$htmlChildren = & $Children
 
 	return '<{0} {1}>{2}</{0}>' -f $ElementName, ($htmlAttributes -join ' '), ($htmlChildren -join '')
+}
+
+function ConvertTo-SafeHtml {
+	<#
+	.Synopsis
+		HTML-encodes a text, e.g. a value read from the audited system.
+		Afterwards only the markup used in the audit messages is allowed again: line breaks, <strong> and links to https URLs.
+	.Example
+		htmlElement 'td' @{} { ConvertTo-SafeHtml $Audit.Message }
+	#>
+	param(
+		[Parameter(Mandatory = $false, Position = 0)]
+		[string]
+		$Text
+	)
+
+	$html = [System.Net.WebUtility]::HtmlEncode($Text)
+	# <br>, <br/>, </br>, <strong>, </strong>
+	$html = $html -replace '&lt;(br/?|/br|/?strong)&gt;', '<$1>'
+	# <a href="https://..."> and <a href='https://...' target='_blank'> (also with backslash escaped quotes)
+	$html = $html -replace '&lt;a href=(?:&quot;|&#39;)(https://[^\s&\\]+)\\?(?:&quot;|&#39;)(?: target=\\?(?:&quot;|&#39;)_blank\\?(?:&quot;|&#39;))?&gt;', '<a href="$1" target="_blank">'
+	# </a> (also written as <a/>)
+	$html = $html -replace '&lt;(?:/a|a/)&gt;', '</a>'
+	return $html
 }
 
 function Get-SectionStatus {
@@ -396,7 +421,7 @@ function CreateHashTable {
 					}
 					htmlElement 'tr'  @{style = "border: 1px solid #d2d2d2; border-collapse: collapse;$($background)" } {
 						#Scope
-						htmlElement 'td'  @{style = "border: 1px solid #d2d2d2; border-collapse:; vertical-align: middle; " } { "$($section.Title)" }
+						htmlElement 'td'  @{style = "border: 1px solid #d2d2d2; border-collapse:; vertical-align: middle; " } { ConvertTo-SafeHtml "$($section.Title)" }
 						#Checksum
 						htmlElement 'td'  @{style = "border: 1px solid #d2d2d2; border-collapse: collapse; " } {
 							htmlElement 'p' @{style = "padding-right: 20px;" } { "$($hashtable_sha256.Get_Item($section.Title))" }
@@ -425,6 +450,10 @@ function Get-HtmlTableRow {
 					$class = Get-HtmlClassFromStatus $Audit.Status
 					$value = htmlElement 'span' @{ class = "auditstatus $class" } { $value }
 				}
+				else {
+					# Id, Task and Message can contain values read from the audited system
+					$value = ConvertTo-SafeHtml $value
+				}
 				htmlElement 'td' @{} { $value }
 			}
 		}
@@ -448,7 +477,7 @@ function Get-HtmlToc {
 	process {
 		$id = Convert-SectionTitleToHtmlId -Title ($Prefix + $Title)
 		htmlElement 'li' @{} {
-			htmlElement 'a' @{ href = "#$id" } { $Title }
+			htmlElement 'a' @{ href = "#$id" } { ConvertTo-SafeHtml $Title }
 			if ($null -ne $Subsections) {
 				htmlElement 'ul' @{} {
 					foreach ($subsection in $Subsections) {
@@ -765,7 +794,7 @@ function Get-ColorValue {
 
 		switch ($successPercentage) {
 			1 { $result = '#33cca6' }
-			{ $_ -le 0.99 } { $result = '#52CC8F' }
+			{ $_ -lt 1 } { $result = '#52CC8F' }
 			{ $_ -le 0.89 } { $result = '#70CC78' }
 			{ $_ -le 0.79 } { $result = '#8FCC61' }
 			{ $_ -le 0.69 } { $result = '#ADCC4A' }
@@ -881,7 +910,7 @@ function Get-HtmlReportSection {
 			htmlElement 'h1' @{ id = $id } {
 				
 				
-				htmlElement 'span' @{ class = $class } { $Title }
+				htmlElement 'span' @{ class = $class } { ConvertTo-SafeHtml $Title }
 				htmlElement 'span' @{ class = 'sectionAction collapseButton' } { '-' }
 				htmlElement 'a' @{ href = '#toc'; class = 'sectionAction' } {
 					htmlElement 'span' @{ style = "font-size: 75%;" } { '&uarr;' }
@@ -930,9 +959,13 @@ function Get-CompletionStatus {
 	#Total completion status
 	foreach ($value in $StatusValues) {
 		$count = ($Statuses | Where-Object { $_ -eq $value }).Count
+		$percent = 0
+		if ($totalCount -gt 0) {
+			$percent = 100 * ($count / $totalCount)
+		}
 		$status[$value] = @{
 			Count   = $count
-			Percent = (100 * ($count / $totalCount)).ToString("0.00", [cultureinfo]::InvariantCulture)
+			Percent = $percent.ToString("0.00", [cultureinfo]::InvariantCulture)
 		}
 	}
 
@@ -954,7 +987,11 @@ function Get-CompletionStatus {
 		foreach ($value in $StatusValues) {
 			$count = ($sectionResult | Where-Object { $_ -eq $value }).Count
 			$sectionCountHash.Add($section.Title + $value + "Count", $count)
-			$percent = (100 * ($count / $sectionTotalCountHash[$section.Title])).ToString("0.00", [cultureinfo]::InvariantCulture)
+			$percent = 0
+			if ($sectionTotalCountHash[$section.Title] -gt 0) {
+				$percent = 100 * ($count / $sectionTotalCountHash[$section.Title])
+			}
+			$percent = $percent.ToString("0.00", [cultureinfo]::InvariantCulture)
 			$sectionCountHash.Add($section.Title + $value + "Percent", $percent)
 		}
 	}
@@ -1166,7 +1203,10 @@ function Get-ATAPHtmlReport {
 						$TotalAmountOfRules = $TotalAmountOfRules - $None_Rules
 						if ($os -match "Win32NT" -and $Title -match "Win") {
 							# percentage of compliance quantity
-							$QuantityCompliance = [math]::round(($AmountOfCompliantRules / $TotalAmountOfRules) * 100, 2);	
+							$QuantityCompliance = 0
+							if ($TotalAmountOfRules -gt 0) {
+								$QuantityCompliance = [math]::round(($AmountOfCompliantRules / $TotalAmountOfRules) * 100, 2);
+							}
 							# Variables, which will be evaluated in report.js
 							htmlElement 'div' @{id = "AmountOfNonCompliantRules" } { "$($AmountOfNonCompliantRules)" }
 							htmlElement 'div' @{id = "AmountOfCompliantRules" } { "$($AmountOfCompliantRules)" }
@@ -1372,11 +1412,11 @@ function Get-ATAPHtmlReport {
 						}
 						# Sections
 						foreach ($section in $Sections) {
-							htmlElement 'h2' @{ style = 'clear:both; margin-top: 0;' } { $section.Title }
+							htmlElement 'h2' @{ style = 'clear:both; margin-top: 0;' } { ConvertTo-SafeHtml $section.Title }
 							htmlElement 'p' @{} {
 								'A total of {0} tests have been executed in section {1}.' -f @(
 									$sectionTotalCountHash[$section.Title]
-									$section.Title
+									(ConvertTo-SafeHtml $section.Title)
 								)
 							}
 
@@ -1473,7 +1513,7 @@ function Get-ATAPHtmlReport {
 									$grayBackground =  "background-color: #efefef;" 
 								}
 								htmlElement 'div' @{style = "grid-column-start: $($systeminfo_array[$i].colStart+0); grid-column-end: $($systeminfo_array[$i].colStart+1); grid-row-start: $($systeminfo_array[$i].rowStart); grid-row-end: $($systeminfo_array[$i].rowStart+1); $($grayBackground) font-weight: bold;" } { "$($systeminfo_array[$i].name)" }
-								htmlElement 'div' @{style = "grid-column-start: $($systeminfo_array[$i].colStart+1); grid-column-end: $($systeminfo_array[$i].colStart+2); grid-row-start: $($systeminfo_array[$i].rowStart); grid-row-end: $($systeminfo_array[$i].rowStart+1); $($grayBackground)" } { "$($systeminfo_array[$i].value)" }
+								htmlElement 'div' @{style = "grid-column-start: $($systeminfo_array[$i].colStart+1); grid-column-end: $($systeminfo_array[$i].colStart+2); grid-row-start: $($systeminfo_array[$i].rowStart); grid-row-end: $($systeminfo_array[$i].rowStart+1); $($grayBackground)" } { ConvertTo-SafeHtml "$($systeminfo_array[$i].value)" }
 							}
 						}
 						# htmlElement 'div' @{id="systemData"} {
@@ -1594,8 +1634,8 @@ function Get-ATAPHtmlReport {
 									}
 									foreach ($info in $RSReport.RSSeverityReport.AuditInfos) {
 										htmlElement 'tr' @{} {
-											htmlElement 'td' @{} { "$($info.Id)" }
-											htmlElement 'td' @{} { "$($info.Task)" }
+											htmlElement 'td' @{} { ConvertTo-SafeHtml "$($info.Id)" }
+											htmlElement 'td' @{} { ConvertTo-SafeHtml "$($info.Task)" }
 											htmlElement 'td' @{} {
 												if ($info.Status -eq 'False') {
 													htmlElement 'span' @{class = "severityResultFalse" } {
@@ -1881,9 +1921,13 @@ function Get-ATAPHtmlReport {
 		$html = "<!DOCTYPE html><html lang=`"en`">$($head)$($body)</body></html> "
 	
 		#If Path exists to a folder exists
-		if ($Path -match ".html") {
+		if ($Path -match '\.html$') {
 			$name = Split-Path -Path $Path -Leaf
 			$Path = Split-Path -Path $Path -Parent
+			# only a file name was given: use the current directory
+			if ([string]::IsNullOrEmpty($Path)) {
+				$Path = (Get-Location -PSProvider FileSystem).Path
+			}
 			New-Item -Path $Path -Name $name -ItemType File -Value $html -Force 
 
 		}

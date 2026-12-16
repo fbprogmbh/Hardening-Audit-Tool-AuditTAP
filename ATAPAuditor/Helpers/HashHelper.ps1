@@ -15,6 +15,21 @@ function Get-SHA256Hash {
 	$hashString.Replace('-', '')
 }
 
+#returns the AuditInfos of a section followed by those of all its (nested) subsections
+function Get-SectionAuditInfos{
+	Param (
+		[Parameter(Mandatory=$true)]
+		$section
+	)
+
+	foreach($test in $section.AuditInfos){
+		$test
+	}
+	foreach($subSection in $section.SubSections){
+		Get-SectionAuditInfos $subSection
+	}
+}
+
 function GenerateHashTable{
 	Param (
 		[Parameter(Mandatory=$true)]
@@ -26,14 +41,13 @@ function GenerateHashTable{
 	$hashtable_sha256 = @{}
 	foreach($recommendation in $report.Sections){
 		$hash_sha256 = ""
-		foreach($section in $recommendation.SubSections){
-			foreach($test in $section.AuditInfos){
-				#hash each test status
-				$statusHash_sha256 = (Get-SHA256Hash $test.Status)
-				$hash_sha256 += $statusHash_sha256
-				#hash combination of tests
-				$hash_sha256 = (Get-SHA256Hash $hash_sha256)
-			}
+		#for the structure section -> subsections -> AuditInfos the order (and hash) is the same as before
+		foreach($test in (Get-SectionAuditInfos $recommendation)){
+			#hash each test status
+			$statusHash_sha256 = (Get-SHA256Hash $test.Status)
+			$hash_sha256 += $statusHash_sha256
+			#hash combination of tests
+			$hash_sha256 = (Get-SHA256Hash $hash_sha256)
 		}
 		#add final hash to hashlist
 		$hashtable_sha256.add($recommendation.Title, $hash_sha256)
