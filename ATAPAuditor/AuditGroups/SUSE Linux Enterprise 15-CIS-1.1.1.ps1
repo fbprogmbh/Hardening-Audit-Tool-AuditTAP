@@ -44,7 +44,7 @@ $retUsingFW3 = @{
 $IPv6Status_script = @'
 #!/bin/bash
 [ -n "$passing" ] && passing=""
-[ -z "$(grep "^\s*linux" /boot/grub2/grub.cfg | grep -v ipv6.disabled=1)" ] && passing="true"
+[ -z "$(grep "^\s*linux" /boot/grub2/grub.cfg | grep -v ipv6.disable=1)" ] && passing="true"
 grep -Eq "^\s*net\.ipv6\.conf\.all\.disable_ipv6\s*=\s*1\b(\s+#.*)?$" /etc/sysctl.conf /etc/sysctl.d/*.conf && grep -Eq "^\s*net\.ipv6\.conf\.default\.disable_ipv6\s*=\s*1\b(\s+#.*)?$" /etc/sysctl.conf /etc/sysctl.d/*.conf && sysctl net.ipv6.conf.all.disable_ipv6 | grep -Eq "^\s*net\.ipv6\.conf\.all\.disable_ipv6\s*=\s*1\b(\s+#.*)?$" && sysctl net.ipv6.conf.default.disable_ipv6 | grep -Eq "^\s*net\.ipv6\.conf\.default\.disable_ipv6\s*=\s*1\b(\s+#.*)?$" && passing="true"
 if [ "$passing" = true ] ; then
     echo "IPv6 is disabled on the system"
@@ -75,7 +75,7 @@ function GetFirewallStatus {
     $test4 = systemctl is-enabled nftables
     $test5 = systemctl is-enabled firewalld
     $test6 = firewall-cmd --state
-    if($test1 -match "firewalld-" -and $test1 -match "iptables-" -and (!($test2 -match "nftables-") -or !($test3 -match "active (running)")) -and !($test4 -match "enabled") -and $test5 -match "enabled" -and $test6 -match "running") {
+    if($test1 -match "firewalld-" -and $test1 -match "iptables-" -and (!($test2 -match "nftables-") -or !($test3 -match "active \(running\)")) -and !($test4 -match "enabled") -and $test5 -match "enabled" -and $test6 -match "running") {
         return 1
     }
 
@@ -85,7 +85,7 @@ function GetFirewallStatus {
     $test3 = systemctl status firewalld | grep "active (running)"
     $test4 = systemctl is-enabled firewalld
     $test5 = systemctl is-enabled nftables
-    if($test1 -match "nftables-" -and !($test2 -match "firewalld-" -or $test3 -match "active (running)") -and !($test4 -match "enabled") -and $test5 -match "enabled") {
+    if($test1 -match "nftables-" -and !($test2 -match "firewalld-" -or $test3 -match "active \(running\)") -and !($test4 -match "enabled") -and $test5 -match "enabled") {
         return 2
     }
 
@@ -95,7 +95,7 @@ function GetFirewallStatus {
     $test3 = rpm -q firewalld
     $test4 = systemctl status firewalld | grep "active (running)"
     $test5 = systemctl is-enabled firewalld
-    if($test1 -match "iptables-" -and $test2 -match "not installed" -and $test3 -match "not installed" -and !($test4 -match "running (active)") -and !($test5 -match "enabled")) {
+    if($test1 -match "iptables-" -and $test2 -match "not installed" -and $test3 -match "not installed" -and !($test4 -match "active \(running\)") -and !($test5 -match "enabled")) {
         return 3
     }
 
@@ -138,11 +138,11 @@ $FirewallStatus = GetFirewallStatus
     Task = "Ensure mounting of FAT filesystems is disabled"
     Test = {
         $result1 = /usr/sbin/modprobe -n -v fat | grep -E '(fat|install)'
-        $result2 = lsmod | grep udf
+        $result2 = lsmod | grep fat
         $result3 = /usr/sbin/modprobe -n -v vfat | grep -E '(vfat|install)'
-        $result4 = lsmod | grep udf
+        $result4 = lsmod | grep vfat
         $result5 = /usr/sbin/modprobe -n -v msdos | grep -E '(msdos|install)'
-        $result6 = lsmod | grep udf
+        $result6 = lsmod | grep msdos
         if ($result1 -match "install /bin/true" -and $result2 -eq $null -and $result3 -match "install /bin/true" -and $result4 -eq $null -and $result5 -match "install /bin/true" -and $result6 -eq $null) {
             return $retCompliant
         } else {
@@ -474,7 +474,7 @@ df --local -P 2>/dev/null | awk '{if (NR!=1) print $6}' | xargs -I '{}' find '{}
     Task = "Ensure sudo commands use pty"
     Test = {
         $result = grep -Ei '^\s*Defaults\s+([^#]\S+,\s*)?use_pty\b' /etc/sudoers /etc/sudoers.d/*
-        if ($result -match "Defaults user_pty") {
+        if ($result -match "use_pty") {
             return $retCompliant
         } else {
             return $retNonCompliant
@@ -543,7 +543,8 @@ df --local -P 2>/dev/null | awk '{if (NR!=1) print $6}' | xargs -I '{}' find '{}
         $result = stat /boot/grub2/grub.cfg | grep "Uid: "
         $result = $result | cut -d '(' -f 2
         $result = $result | cut -d '/' -f 1
-        if($result -eq "0400" -or $result[1] -le 4){
+        # no permissions for group and other (e.g. 0600 or 0400)
+        if($result -match "^0[0-7]00$"){
             return $retCompliant
         } else {
             return $retNonCompliant
@@ -555,8 +556,8 @@ df --local -P 2>/dev/null | awk '{if (NR!=1) print $6}' | xargs -I '{}' find '{}
     Id = "1.5.3"
     Task = "Ensure authentication required for single user mode"
     Test = {
-        $result1 = grep /systemd-sulogin-shell /usr/lib/systemdm/system/rescue.service
-        $result2 = grep /systemd-sulogin-shell /usr/lib/systemdm/system/rescue.service
+        $result1 = grep /systemd-sulogin-shell /usr/lib/systemd/system/rescue.service
+        $result2 = grep /systemd-sulogin-shell /usr/lib/systemd/system/emergency.service
         if($result1 -ne $null -and $result2 -ne $null){
             return $retCompliant
         } else {
@@ -626,7 +627,8 @@ df --local -P 2>/dev/null | awk '{if (NR!=1) print $6}' | xargs -I '{}' find '{}
     Task = "Ensure AppArmor is installed"
     Test = {
         $result1 = rpm -q apparmor-docs apparmor-parser apparmor-profiles apparmor-utils libapparmor1
-        if($result1 -ne $null -or $result2 -ne $null) {
+        # rpm -q exits non-zero if at least one of the packages is not installed
+        if($LASTEXITCODE -ne 0) {
             return $retNonCompliant
         } else {
             return $retCompliant
@@ -965,7 +967,7 @@ if (Test-Path -Path '/etc/issue.net') {
 
 [AuditTest] @{
     Id = "2.2.12"
-    Task = "Ensure HTTP Server is not installed"
+    Task = "Ensure IMAP and POP3 server is not installed"
     Test = {
         $result = rpm -q dovecot
         if($result -match "not installed"){
@@ -1159,7 +1161,13 @@ if (Test-Path -Path '/etc/issue.net') {
     Id = "3.1.2"
     Task = "Ensure wireless interfaces are disabled"
     Test = {
-        $result = ip link show up
+        $result_script = @'
+#!/bin/bash
+for dir in /sys/class/net/*/wireless; do
+    [ -d "$dir" ] && ip link show up dev "$(basename "$(dirname "$dir")")"
+done
+'@
+        $result = bash -c $result_script
         if($result -eq $null){
             return $retCompliant
         } else {
@@ -1203,7 +1211,7 @@ if (Test-Path -Path '/etc/issue.net') {
         $result2 = sysctl net.ipv4.conf.default.send_redirects
         $result3 = grep "net\.ipv4\.conf\.all\.send_redirects" /etc/sysctl.conf /etc/sysctl.d/*
         $result4 = grep "net\.ipv4\.conf\.default\.send_redirects" /etc/sysctl.conf /etc/sysctl.d/*
-        if($result1 -match "net.ipv4.conf.all.send_redirects = 0" -and $result2 -match "net.ipv4.conf.default.send_redirects = 0" -and $result3 -match "net.ipv4.conf.all.send_redirects = 0" -and $result4 -match "net.ipv4.conf.default.send_redirects= 0"){
+        if($result1 -match "net.ipv4.conf.all.send_redirects = 0" -and $result2 -match "net.ipv4.conf.default.send_redirects = 0" -and $result3 -match "net.ipv4.conf.all.send_redirects = 0" -and $result4 -match "net.ipv4.conf.default.send_redirects = 0"){
             return $retCompliant
         } else {
             return $retNonCompliant
@@ -1220,7 +1228,7 @@ if (Test-Path -Path '/etc/issue.net') {
             $result2 = sysctl net.ipv4.conf.default.accept_source_route
             $result3 = grep "net\.ipv4\.conf\.all\.accept_source_route" /etc/sysctl.conf /etc/sysctl.d/*
             $result4 = grep "net\.ipv4\.conf\.default\.accept_source_route" /etc/sysctl.conf /etc/sysctl.d/*
-            if($result1 -match "net.ipv4.conf.all.accept_source_route = 0" -and $result2 -match "net.ipv4.conf.default.accept_source_route = 0" -and $result3 -match "net.ipv4.conf.all.accept_source_route= 0" -and $result4 -match "net.ipv4.conf.default.accept_source_route= 0"){
+            if($result1 -match "net.ipv4.conf.all.accept_source_route = 0" -and $result2 -match "net.ipv4.conf.default.accept_source_route = 0" -and $result3 -match "net.ipv4.conf.all.accept_source_route = 0" -and $result4 -match "net.ipv4.conf.default.accept_source_route = 0"){
                 return $retCompliant
             } else {
                 return $retNonCompliant
@@ -1234,7 +1242,7 @@ if (Test-Path -Path '/etc/issue.net') {
             $result6 = sysctl net.ipv6.conf.default.accept_source_route
             $result7 = grep "net\.ipv6\.conf\.all\.accept_source_route" /etc/sysctl.conf /etc/sysctl.d/*
             $result8 = grep "net\.ipv6\.conf\.default\.accept_source_route" /etc/sysctl.conf /etc/sysctl.d/*
-            if($result1 -match "net.ipv4.conf.all.accept_source_route = 0" -and $result2 -match "net.ipv4.conf.default.accept_source_route = 0" -and $result3 -match "net.ipv4.conf.all.accept_source_route= 0" -and $result4 -match "net.ipv4.conf.default.accept_source_route= 0" -and $result5 -match "net.ipv6.conf.all.accept_source_route = 0" -and $result6 -match "net.ipv6.conf.default.accept_source_route = 0" -and $result7 -match "net.ipv4.conf.all.accept_source_route= 0" -and $result8 -match "net.ipv6.conf.default.accept_source_route= 0"){
+            if($result1 -match "net.ipv4.conf.all.accept_source_route = 0" -and $result2 -match "net.ipv4.conf.default.accept_source_route = 0" -and $result3 -match "net.ipv4.conf.all.accept_source_route = 0" -and $result4 -match "net.ipv4.conf.default.accept_source_route = 0" -and $result5 -match "net.ipv6.conf.all.accept_source_route = 0" -and $result6 -match "net.ipv6.conf.default.accept_source_route = 0" -and $result7 -match "net.ipv6.conf.all.accept_source_route = 0" -and $result8 -match "net.ipv6.conf.default.accept_source_route = 0"){
                 return $retCompliant
             } else {
                 return $retNonCompliant
@@ -1251,7 +1259,7 @@ if (Test-Path -Path '/etc/issue.net') {
         $result2 = sysctl net.ipv4.conf.default.accept_redirects
         $result3 = grep "net\.ipv4\.conf\.all\.accept_redirects" /etc/sysctl.conf /etc/sysctl.d/*
         $result4 = grep "net\.ipv4\.conf\.default\.accept_redirects" /etc/sysctl.conf /etc/sysctl.d/*
-        if($result1 -match "net.ipv4.conf.all.accept_redirects = 0" -and $result2 -match "net.ipv4.conf.default.accept_redirects = 0" -and $result3 -match "net.ipv4.conf.all.accept_redirects= 0" -and $result4 -match "net.ipv4.conf.default.accept_redirects= 0"){
+        if($result1 -match "net.ipv4.conf.all.accept_redirects = 0" -and $result2 -match "net.ipv4.conf.default.accept_redirects = 0" -and $result3 -match "net.ipv4.conf.all.accept_redirects = 0" -and $result4 -match "net.ipv4.conf.default.accept_redirects = 0"){
             return $retCompliant
         } else {
             return $retNonCompliant
@@ -1264,10 +1272,10 @@ if (Test-Path -Path '/etc/issue.net') {
     Task = "Ensure secure ICMP redirects are not accepted"
     Test = {
         $result1 = sysctl net.ipv4.conf.all.secure_redirects
-        $result2 = sysctl net.ipv4.conf.default.accept_redirects
-        $result3 = grep "net\.ipv4\.conf\.all\.accept_redirects" /etc/sysctl.conf /etc/sysctl.d/*
-        $result4 = grep "net\.ipv4\.conf\.default\.accept_redirects" /etc/sysctl.conf /etc/sysctl.d/*
-        if($result1 -match "net.ipv4.conf.all.accept_redirects = 0" -and $result2 -match "net.ipv4.conf.default.accept_redirects = 0" -and $result3 -match "net.ipv4.conf.all.accept_redirects= 0" -and $result4 -match "net.ipv4.conf.default.accept_redirects= 0"){
+        $result2 = sysctl net.ipv4.conf.default.secure_redirects
+        $result3 = grep "net\.ipv4\.conf\.all\.secure_redirects" /etc/sysctl.conf /etc/sysctl.d/*
+        $result4 = grep "net\.ipv4\.conf\.default\.secure_redirects" /etc/sysctl.conf /etc/sysctl.d/*
+        if($result1 -match "net.ipv4.conf.all.secure_redirects = 0" -and $result2 -match "net.ipv4.conf.default.secure_redirects = 0" -and $result3 -match "net.ipv4.conf.all.secure_redirects = 0" -and $result4 -match "net.ipv4.conf.default.secure_redirects = 0"){
             return $retCompliant
         } else {
             return $retNonCompliant
@@ -1370,7 +1378,7 @@ if (Test-Path -Path '/etc/issue.net') {
 
 [AuditTest] @{
     Id = "3.4.1"
-    Task = "Ensure TCP SYN Cookies is enabled"
+    Task = "Ensure DCCP is disabled"
     Test = {
         $result1 = /usr/sbin/modprobe -n -v dccp
         $result2 = lsmod | grep dccp
@@ -1430,7 +1438,7 @@ if( ($FirewallStatus -eq 0) -or ($FirewallStatus -eq 1) ){
         $result1 = rpm -q nftables
         $result21 = systemctl status nftables | grep "active (running)"
         $result22 = systemctl is-enabled nftables
-        if($result1 -match "not installed" -or (!($result21 -match "active (running)") -and !($result22 -match "enabled"))){
+        if($result1 -match "not installed" -or (!($result21 -match "active \(running\)") -and !($result22 -match "enabled"))){
             return $retCompliant
         } else {
             return $retNonCompliant
@@ -2005,7 +2013,7 @@ if( ($FirewallStatus -eq 0) -or ($FirewallStatus -eq 3) ){
 
 [AuditTest] @{
     Id = "4.1.2.4"
-    Task = "Ensure system is disabled when audit logs are full"
+    Task = "Ensure audit_backlog_limit is sufficient"
     Test = {
         return $retNonCompliantManualReviewRequired
     }
@@ -2013,7 +2021,7 @@ if( ($FirewallStatus -eq 0) -or ($FirewallStatus -eq 3) ){
 
 [AuditTest] @{
     Id = "4.1.3"
-    Task = "Ensure system is disabled when audit logs are full"
+    Task = "Ensure events that modify date and time information are collected"
     Test = {
         $test1 = grep time-change /etc/audit/rules.d/*.rules
         $test2 = /usr/sbin/auditctl -l | grep time-change
@@ -2159,7 +2167,7 @@ if( ($FirewallStatus -eq 0) -or ($FirewallStatus -eq 3) ){
 
 [AuditTest] @{
     Id = "4.1.10"
-    Task = "Ensure discretionary access control permission modification events are collected"
+    Task = "Ensure unsuccessful unauthorized file access attempts are collected"
     Test = {
         $test1 = grep access /etc/audit/rules.d/*.rules
         $test2 = /usr/sbin/auditctl -l | grep access
@@ -2427,7 +2435,7 @@ if( ($FirewallStatus -eq 0) -or ($FirewallStatus -eq 3) ){
     Test = {
         $test1 = systemctl is-enabled cron
         $test2 = systemctl status cron | grep 'Active: active (running) '
-        if($test1 -eq $null -and $test2 -match "active (running)"){
+        if($test1 -match "enabled" -and $test2 -ne $null){
             return $retCompliant
         } else {
             return $retNonCompliant
@@ -2491,7 +2499,7 @@ if( ($FirewallStatus -eq 0) -or ($FirewallStatus -eq 3) ){
     Id = "5.1.6"
     Task = "Ensure permissions on /etc/cron.monthly are configured"
     Test = {
-        $test = stat /etc/cron.weekly
+        $test = stat /etc/cron.monthly
         if($test -match "0700/drwx"){
             return $retCompliant
         } else {
@@ -2504,7 +2512,7 @@ if( ($FirewallStatus -eq 0) -or ($FirewallStatus -eq 3) ){
     Id = "5.1.7"
     Task = "Ensure permissions on /etc/cron.d are configured"
     Test = {
-        $test = stat /etc/cron.weekly
+        $test = stat /etc/cron.d
         if($test -match "0700/drwx"){
             return $retCompliant
         } else {
@@ -2517,8 +2525,7 @@ if( ($FirewallStatus -eq 0) -or ($FirewallStatus -eq 3) ){
     Id = "5.1.8"
     Task = "Ensure cron is restricted to authorized users"
     Test = {
-        $test = stat /etc/cron.deny
-        if($test -match "cannot stat"){
+        if(-not (Test-Path -Path '/etc/cron.deny')){
             return $retCompliant
         } else {
             return $retNonCompliant
@@ -2528,11 +2535,10 @@ if( ($FirewallStatus -eq 0) -or ($FirewallStatus -eq 3) ){
 
 [AuditTest] @{
     Id = "5.1.9"
-    Task = "Ensure cron is restricted to authorized users"
+    Task = "Ensure at is restricted to authorized users"
     Test = {
-        $test1 = stat /etc/at.deny
         $test2 = stat /etc/at.allow
-        if($test1 -match "cannot stat" -and $test2 -match "0600/-rw-"){
+        if(-not (Test-Path -Path '/etc/at.deny') -and $test2 -match "0600/-rw-"){
             return $retCompliant
         } else {
             return $retNonCompliant
@@ -2616,7 +2622,7 @@ if( ($FirewallStatus -eq 0) -or ($FirewallStatus -eq 3) ){
     Task = "Ensure SSH MaxAuthTries is set to 4 or less"
     Test = {
         $test = /usr/sbin/sshd -T | grep maxauthtries | grep maxauthtries | cut -d ' ' -f 2
-        if($test -le 4){
+        if($test -ne $null -and [int]$test -le 4){
             return $retCompliant
         } else {
             return $retNonCompliant
@@ -2629,7 +2635,7 @@ if( ($FirewallStatus -eq 0) -or ($FirewallStatus -eq 3) ){
     Task = "Ensure SSH IgnoreRhosts is enabled"
     Test = {
         $test = /usr/sbin/sshd -T | grep ignorerhosts
-        if($test -match "ignorehosts yes"){
+        if($test -match "ignorerhosts yes"){
             return $retCompliant
         } else {
             return $retNonCompliant
@@ -2748,8 +2754,8 @@ if( ($FirewallStatus -eq 0) -or ($FirewallStatus -eq 3) ){
     Task = "Ensure SSH Idle Timeout Interval is configured"
     Test = {
         $test1 = /usr/sbin/sshd -T | grep clientaliveinterval | cut -d ' ' -f 2
-        $test2 = /usr/sbin/sshd -T | grep clientaliveinterval | cut -d ' ' -f 2
-        if($test1 -ge 1 -and $test1 -le 300 -and $test2 -ge 1 -and $test2 -le 3){
+        $test2 = /usr/sbin/sshd -T | grep clientalivecountmax | cut -d ' ' -f 2
+        if([int]$test1 -ge 1 -and [int]$test1 -le 300 -and [int]$test2 -ge 1 -and [int]$test2 -le 3){
             return $retCompliant
         } else {
             return $retNonCompliant
@@ -2762,7 +2768,7 @@ if( ($FirewallStatus -eq 0) -or ($FirewallStatus -eq 3) ){
     Task = "Ensure SSH LoginGraceTime is set to one minute or less"
     Test = {
         $test = /usr/sbin/sshd -T | grep logingracetime | cut -d ' ' -f 2
-        if($test -ge 1 -and $test1 -le 60){
+        if([int]$test -ge 1 -and [int]$test -le 60){
             return $retCompliant
         } else {
             return $retNonCompliant
@@ -2829,7 +2835,7 @@ if (Test-Path -Path '/etc/issue.net') {
     Task = "Ensure SSH MaxSessions is limited"
     Test = {
         $test = /usr/sbin/sshd -T | grep -i maxsessions | cut -d ' ' -f 2
-        if($test -le 10){
+        if($test -ne $null -and [int]$test -le 10){
             return $retCompliant
         } else {
             return $retNonCompliant
@@ -2870,8 +2876,8 @@ if (Test-Path -Path '/etc/issue.net') {
     Id = "5.3.3"
     Task = "Ensure password reuse is limited"
     Test = {
-        $test = grep -P '^\s*password\s+(requisite|required)\s+pam_pwhistory\.so\s+([^#]+\s+)*remember=([5-9]|[1-9][0-9]+)\b' /etc/pam.d/common-password | cut -d= -f2
-        if($test -ge 5){
+        $test = grep -P '^\s*password\s+(requisite|required)\s+pam_pwhistory\.so\s+([^#]+\s+)*remember=([5-9]|[1-9][0-9]+)\b' /etc/pam.d/common-password
+        if($test -ne $null){
             return $retCompliant
         } else {
             return $retNonCompliant
@@ -2896,7 +2902,7 @@ if (Test-Path -Path '/etc/issue.net') {
     Id = "5.4.1.2"
     Task = "Ensure password expiration is 365 days or less"
     Test = {
-        $test1 = grep ^\s*PASS_MAX_DAYS /etc/login.defs | cut -f2
+        $test1 = grep ^\s*PASS_MAX_DAYS /etc/login.defs | awk '{print $2}'
         $test2_script = @'
 #!/bin/bash
 for line in $(grep -E ^[^:]+:[^\*] /etc/shadow | cut -d: -f5)
@@ -2908,7 +2914,7 @@ do
 done
 '@
         $test2 = bash -c $test2_script
-        if($test1 -gt 365 -or $test2 -match "FAIL"){
+        if($test1 -eq $null -or [int]$test1 -gt 365 -or $test2 -match "FAIL"){
             return $retNonCompliant
         } else {
             return $retCompliant
@@ -2920,7 +2926,7 @@ done
     Id = "5.4.1.3"
     Task = "Ensure minimum days between password changes is configured"
     Test = {
-        $test1 = grep ^\s*PASS_MIN_DAYS /etc/login.defs | cut -f2
+        $test1 = grep ^\s*PASS_MIN_DAYS /etc/login.defs | awk '{print $2}'
         $test2_script = @'
 #!/bin/bash
 for line in $(grep -E ^[^:]+:[^\*] /etc/shadow | cut -d: -f4)
@@ -2932,7 +2938,7 @@ do
 done
 '@
         $test2 = bash -c $test2_script
-        if($test1 -lt 1 -or $test2 -match "FAIL"){
+        if([int]$test1 -lt 1 -or $test2 -match "FAIL"){
             return $retNonCompliant
         } else {
             return $retCompliant
@@ -2944,7 +2950,7 @@ done
     Id = "5.4.1.4"
     Task = "Ensure password expiration warning days is 7 or more"
     Test = {
-        $test1 = grep ^\s*PASS_WARN_AGE /etc/login.defs | cut -f2
+        $test1 = grep ^\s*PASS_WARN_AGE /etc/login.defs | awk '{print $2}'
         $test2_script = @'
 #!/bin/bash
 for line in $(grep -E ^[^:]+:[^\*] /etc/shadow | cut -d: -f6)
@@ -2956,7 +2962,7 @@ do
 done
 '@
         $test2 = bash -c $test2_script
-        if($test1 -lt 7 -or $test2 -match "FAIL"){
+        if([int]$test1 -lt 7 -or $test2 -match "FAIL"){
             return $retNonCompliant
         } else {
             return $retCompliant
@@ -2980,7 +2986,7 @@ do
 done
 '@
         $test2 = bash -c $test2_script
-        if($test1 -gt 30 -or $test1 -eq -1 -or $test2 -match "FAIL"){
+        if($test1 -eq $null -or [int]$test1 -gt 30 -or [int]$test1 -eq -1 -or $test2 -match "FAIL"){
             return $retNonCompliant
         } else {
             return $retCompliant
@@ -3026,7 +3032,7 @@ for usr in $(cut -d: -f1 /etc/shadow); do
     Id = "5.4.3"
     Task = "Ensure default group for the root account is GID 0"
     Test = {
-        $test = grep "^root:" /etc/passwd | cut -f4
+        $test = grep "^root:" /etc/passwd | cut -d: -f4
         if($test -eq 0){
             return $retCompliant
         } else {
@@ -3072,14 +3078,17 @@ for usr in $(cut -d: -f1 /etc/shadow); do
     }
 }
 
-#TODO
 [AuditTest] @{
     Id = "5.6"
     Task = "Ensure access to the su command is restricted"
     Test = {
-        $test1 = grep -RPi '(^|^[^#]*)\s*umask\s+([0-7][0-7][01][0-7]\b|[0-7][0-7][0-7][0-6]\b|[0-7][01][0-7]\b|[0-7][0-7][0-6]\b|(u=[rwx]{0,3},)?(g=[rwx]{0,3},)?o=[rwx]+\b|(u=[rwx]{1,3},)?g=[^rx]{1,3}(,o=[rwx]{0,3})?\b)' /etc/login.defs /etc/default/login /etc/profile* /etc/bash.bashrc*
-        $test2 = grep -REi '^\s*UMASK\s+\s*(0[0-7][2-7]7|[0-7][2-7]7|u=(r?|w?|x?)(r?|w?|x?)(r?|w?|x?),g=(r?x?|x?r?),o=)\b' /etc/login.defs /etc/default/login /etc/profile* /etc/bash.bashrc*
-        if(($test1 -eq $null -or $test1 -match "No such file or directory") -and $test2 -match "UMASK\s*027"){
+        # pam_wheel.so must be required with use_uid and group=<group>, and <group> must exist and have no members
+        $test1 = grep -Pi '^\h*auth\h+(?:required|requisite)\h+pam_wheel\.so\h+(?:[^#\n\r]+\h+)?((?!\2)(use_uid\b|group=\H+\b))\h+(?:[^#\n\r]+\h+)?((?!\1)(use_uid\b|group=\H+\b))(\h+.*)?$' /etc/pam.d/su | grep -oP 'group=\K\S+' | Select-Object -First 1
+        $test2 = $null
+        if($test1 -ne $null){
+            $test2 = getent group $test1
+        }
+        if($test2 -ne $null -and ($test2 -split ":")[3] -eq ""){
             return $retCompliant
         } else {
             return $retNonCompliant
@@ -3193,7 +3202,7 @@ for usr in $(cut -d: -f1 /etc/shadow); do
     Id = "6.1.9"
     Task = "Ensure no unowned files or directories exist"
     Test = {
-        $test1 = df --local -P | awk '{if (NR!=1) print $6}' | xargs -I '{}' find '{}' -xdev -type f -perm -0002
+        $test1 = df --local -P | awk '{if (NR!=1) print $6}' | xargs -I '{}' find '{}' -xdev -nouser
         if($test1 -eq $null){
             return $retCompliant
         } else {
@@ -3268,7 +3277,7 @@ for usr in $(cut -d: -f1 /etc/shadow); do
 awk -F: '($3 == 0) { print $1 }' /etc/passwd
 '@
         $test1 = bash -c $test1_script
-        if($test1 -match "root"){
+        if(@($test1).Count -eq 1 -and $test1 -eq "root"){
             return $retCompliant
         } else {
             return $retNonCompliant
