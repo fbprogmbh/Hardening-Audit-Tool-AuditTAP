@@ -6,7 +6,8 @@ error_found=false
 
 for file in "${pam_files[@]}"; do
 	echo "Checking $file..."
-	if grep -q "$pam_module" "$file"; then
+	# commented lines do not count
+	if grep -q "^[^#]*$pam_module" "$file"; then
 		echo "OK: $pam_module is enabled in $file"
 	else
 		echo "Error: $pam_module is NOT enabled in $file"

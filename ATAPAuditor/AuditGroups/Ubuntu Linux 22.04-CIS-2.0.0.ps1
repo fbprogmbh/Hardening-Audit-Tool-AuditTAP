@@ -328,7 +328,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Task = "Ensure separate partition exists for /var"
     Test = {
         $result = findmnt --kernel /var
-        if($result -match !$null){
+        if($result -match "/var"){
             return $retCompliant
         }
 
@@ -417,7 +417,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Task = "Ensure separate partition exists for /var/log"
     Test = {
         $result = findmnt --kernel /var/log
-        if($result -match !$null){
+        if($result -match "/var/log"){
             return $retCompliant
         }
 
@@ -1061,7 +1061,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
             return $retCompliant
         }
         else{
-            $test2 = systemctl is-enabled 2>/dev/null nfs-kernel.service
+            $test2 = systemctl is-enabled 2>/dev/null nfs-server.service
             if(! $?){
                 return $retCompliant
             }
@@ -1147,7 +1147,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
             return $retCompliant
         }
         else{
-            $test2 = systemctl is-enabled 2>/dev/null samba.service
+            $test2 = systemctl is-enabled 2>/dev/null smbd.service
             if(! $?){
                 return $retCompliant
             }
@@ -1211,7 +1211,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Task = "Ensure web server services are not in use"
     Test = {
         $test1 = Test-PackageInstalled -PackageName apache2
-        $test2 = Test-PackageInstalled -PackageName ginx
+        $test2 = Test-PackageInstalled -PackageName nginx
         if(! $test1 -and ! $test2){
             return $retCompliant
         }
@@ -1328,7 +1328,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Id = "2.2.5"
     Task = "Ensure ldap client is not installed"
     Test = {
-        $test1 = Test-PackageInstalled -PackageName lapd-utils
+        $test1 = Test-PackageInstalled -PackageName ldap-utils
         if(! $test1){
             return $retCompliant
         }
@@ -1404,12 +1404,12 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Id = "2.3.3.3"
     Task = "Ensure chrony is enabled and running"
     Test = {
-        $test1 = $(systemctl is-enabled cron.service 1>/dev/null 2>/dev/null; echo $?)
-        $test2 = $(systemctl is-active cron.service 1>/dev/null 2>/dev/null; echo $?)
+        $test1 = $(systemctl is-enabled chrony.service 1>/dev/null 2>/dev/null; echo $?)
+        $test2 = $(systemctl is-active chrony.service 1>/dev/null 2>/dev/null; echo $?)
         if($test1 -and $test2 ){
             return $retCompliant
         }
-        return $retCompliant
+        return $retNonCompliant
     }
 }
 [AuditTest] @{
@@ -1421,7 +1421,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
         if($test1 -eq "enabled" -and $test2 -match "running"){
             return $retCompliant
         }
-        return $retCompliant
+        return $retNonCompliant
     }
 }
 [AuditTest] @{
@@ -1891,7 +1891,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Task = "Ensure nftables is installed"
     Test = {
         if ($FirewallStatus -match 2) {
-            return $retUsingFW1
+            return $retUsingFW2
         }
         if ($FirewallStatus -match 3) {
             return $retUsingFW3
@@ -1908,7 +1908,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Task = "Ensure ufw is uninstalled or disabled with nftables"
     Test = {
         if ($FirewallStatus -match 2) {
-            return $retUsingFW1
+            return $retUsingFW2
         }
         if ($FirewallStatus -match 3) {
             return $retUsingFW3
@@ -1931,7 +1931,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
         Task = "Ensure iptables are flushed with nftables"
         Test = {
             if ($FirewallStatus -match 2) {
-                return $retUsingFW1
+                return $retUsingFW2
             }
             if ($FirewallStatus -match 3) {
                 return $retUsingFW3
@@ -1950,7 +1950,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Test = {
         try{
             if ($FirewallStatus -match 2) {
-                return $retUsingFW1
+                return $retUsingFW2
             }
             if ($FirewallStatus -match 3) {
                 return $retUsingFW3
@@ -1975,7 +1975,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Test = {
         try{
             if ($FirewallStatus -match 2) {
-                return $retUsingFW1
+                return $retUsingFW2
             }
             if ($FirewallStatus -match 3) {
                 return $retUsingFW3
@@ -2002,7 +2002,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Test = {
         try{
             if ($FirewallStatus -match 2) {
-                return $retUsingFW1
+                return $retUsingFW2
             }
             if ($FirewallStatus -match 3) {
                 return $retUsingFW3
@@ -2036,7 +2036,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Test = {
         try{
             if ($FirewallStatus -match 2) {
-                return $retUsingFW1
+                return $retUsingFW2
             }
             if ($FirewallStatus -match 3) {
                 return $retUsingFW3
@@ -2062,7 +2062,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Test = {
         try{
             if ($FirewallStatus -match 2) {
-                return $retUsingFW1
+                return $retUsingFW2
             }
             if ($FirewallStatus -match 3) {
                 return $retUsingFW3
@@ -2088,7 +2088,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Task = "Ensure nftables service is enabled"
     Test = {
         if ($FirewallStatus -match 2) {
-            return $retUsingFW1
+            return $retUsingFW2
         }
         if ($FirewallStatus -match 3) {
             return $retUsingFW3
@@ -2105,7 +2105,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Task = "Ensure nftables rules are permanent"
     Test = {
         if ($FirewallStatus -match 2) {
-            return $retUsingFW1
+            return $retUsingFW2
         }
         if ($FirewallStatus -match 3) {
             return $retUsingFW3
@@ -2113,7 +2113,10 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
         $path1 = $scriptPath + "3.5.2.10_1.sh"
         $path2 = $scriptPath + "3.5.2.10_2.sh"
         $path3 = $scriptPath + "3.5.2.10_3.sh"
-        if($path1 -ne $null -and $path2 -ne $null -and $path3 -ne $null){
+        $result1 = bash $path1
+        $result2 = bash $path2
+        $result3 = bash $path3
+        if($result1 -ne $null -and $result2 -ne $null -and $result3 -ne $null){
             return $retCompliant
         }
         return $retNonCompliant
@@ -2127,7 +2130,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
             return $retUsingFW1
         }
         if ($FirewallStatus -match 2) {
-            return $retUsingFW3
+            return $retUsingFW2
         }
         $test1 = Test-PackageInstalled -PackageName iptables-persistent
         if($test1){
@@ -2144,13 +2147,13 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
             return $retUsingFW1
         }
         if ($FirewallStatus -match 2) {
-            return $retUsingFW3
+            return $retUsingFW2
         }
         $test1 = Test-PackageInstalled -PackageName nftables
         if(! $test1){
-            return $retNonCompliant
+            return $retCompliant
         }
-        return $retCompliant
+        return $retNonCompliant
     }
 }
 [AuditTest] @{
@@ -2161,7 +2164,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
             return $retUsingFW1
         }
         if ($FirewallStatus -match 2) {
-            return $retUsingFW3
+            return $retUsingFW2
         }
         $test1 = Test-PackageInstalled -PackageName ufw
         if(! $test1){
@@ -2184,7 +2187,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
             return $retUsingFW1
         }
         if ($FirewallStatus -match 2) {
-            return $retUsingFW3
+            return $retUsingFW2
         }
         $output = /usr/sbin/iptables -L
         $test1 = $output -match "DROP" | grep "Chain INPUT (policy DROP)"
@@ -2204,7 +2207,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
             return $retUsingFW1
         }
         if ($FirewallStatus -match 2) {
-            return $retUsingFW3
+            return $retUsingFW2
         }
         $test1 = /usr/sbin/iptables -L INPUT -v -n | grep "Chain\s*INPUT\s*(policy\s*DROP"
         $test2 = /usr/sbin/iptables -L OUTPUT -v -n | grep "Chain\s*OUTPUT\s*(policy\s*DROP"
@@ -2222,7 +2225,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
             return $retUsingFW1
         }
         if ($FirewallStatus -match 2) {
-            return $retUsingFW3
+            return $retUsingFW2
         }
         $test1 = /usr/sbin/iptables -L -v -n
         if($test1 -ne $null){
@@ -2248,7 +2251,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
             return $retUsingFW1
         }
         if ($FirewallStatus -match 2) {
-            return $retUsingFW3
+            return $retUsingFW2
         }
         $output = /usr/sbin/ip6tables -L
         $test11 = $output -match "DROP" | grep "Chain INPUT (policy DROP)"
@@ -2331,7 +2334,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Id = "5.1.4"
     Task = "Ensure sshd access is configured"
     Test = {
-        if ( /usr/sbin/sshd -T | grep -Piq -- "^\h*(allow|deny)(users|groups)\h+\H+") {
+        if ( /usr/sbin/sshd -T | grep -Pi -- "^\h*(allow|deny)(users|groups)\h+\H+") {
             return $retCompliant
         }
         return $retNonCompliant
@@ -2341,10 +2344,10 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Id = "5.1.5"
     Task = "Ensure sshd Banner is configured"
     Test = {
-        if ( /usr/sbin/sshd -T | grep -Piq -- "^\h*banner\h+\H+") {
+        if ( /usr/sbin/sshd -T | grep -Pi -- "^\h*banner\h+\/\H+") {
             return $retCompliant
         }
-        return $retCompliant
+        return $retNonCompliant
     }
 }
 [AuditTest] @{
@@ -2574,9 +2577,9 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Test = {
         $test1 = Test-PackageInstalled -PackageName sudo
         if($test1){
-            return $retNonCompliant
+            return $retCompliant
         }
-        return $retCompliant
+        return $retNonCompliant
     }
 }
 [AuditTest] @{
@@ -2663,9 +2666,9 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Test = {
         $test1 = Test-PackageInstalled -PackageName libpam-runtime
         if($test1){
-            return $retNonCompliant
+            return $retCompliant
         }
-        return $retCompliant
+        return $retNonCompliant
     }
 } 
 [AuditTest] @{
@@ -2674,9 +2677,9 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Test = {
         $test1 = Test-PackageInstalled -PackageName libpam-modules
         if($test1){
-            return $retNonCompliant
+            return $retCompliant
         }
-        return $retCompliant
+        return $retNonCompliant
     }
 }
 [AuditTest] @{
@@ -2685,9 +2688,9 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Test = {
         $test1 = Test-PackageInstalled -PackageName libpam-pwquality
         if($test1){
-            return $retNonCompliant
+            return $retCompliant
         }
-        return $retCompliant
+        return $retNonCompliant
     }
 }
 [AuditTest] @{
@@ -3052,7 +3055,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Task = "Ensure root is the only UID 0 account"
     Test = {
         $test1 = awk -F: '($3 == 0) { print $1 }' /etc/passwd
-        if($test1 -match "root"){
+        if("$test1" -eq "root"){
             return $retCompliant
         }
         return $retNonCompliant
@@ -3223,8 +3226,9 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Id = "6.2.1.1.1"
     Task = "Ensure journald service is enabled and active"
     Test = {
-        $test1 = systemctl is-enabled rsyslog
-        if($test1 -match "enabled"){
+        $test1 = systemctl is-enabled systemd-journald.service
+        $test2 = systemctl is-active systemd-journald.service
+        if($test1 -match "static" -and $test2 -eq "active"){
             return @{
                 Message = "Compliant"
                 Status = "True"
@@ -3314,10 +3318,10 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Test = {
         $test1 = systemctl is-enabled systemd-journal-upload.service
         $test2 = systemctl is-active systemd-journal-upload.service
-        if($test1 -eq "enabled" -and $test2 -match "active"){
+        if($test1 -eq "enabled" -and $test2 -eq "active"){
             return $retCompliant
         }
-        return $retCompliant
+        return $retNonCompliant
     }
 }
 [AuditTest] @{
@@ -3698,7 +3702,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Id = "6.3.3.20"
     Task = "Ensure the audit configuration is immutable"
     Test = {
-        $test1 = grep "^\s*[^#]" /etc/audit/rules.d/*.rules | tail -l
+        $test1 = grep "^\s*[^#]" /etc/audit/rules.d/*.rules | tail -1
         if($test1 -match "-e 2"){
             return $retCompliant
         }

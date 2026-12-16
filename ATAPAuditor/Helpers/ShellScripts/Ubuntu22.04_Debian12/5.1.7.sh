@@ -1,11 +1,9 @@
 #!/usr/bin/env bash
 parameter_sshd_t=clientaliveinterval
 parameter_sshd_config=ClientAliveInterval
-desired_value=15
 
 parameter_sshd_t1=clientalivecountmax
 parameter_sshd_config1=ClientAliveCountMax
-desired_value1=3
 
 if ! command -v  /usr/sbin/sshd &>/dev/null; then
 	echo "sshd command could not be found"
@@ -27,7 +25,8 @@ if [ -z "$actual_value" ] && [ -z "$actual_value1" ]; then
 	fi
 fi
 
-if [ "$actual_value" -eq "$desired_value" ] && [ "$actual_value1" -eq "$desired_value1" ]; then
+# both values have to be greater than 0 (the actual values are site policy, e.g. 15 and 3)
+if [ "$actual_value" -gt 0 ] && [ "$actual_value1" -gt 0 ]; then
 	exit 0
 else
 	exit 1
