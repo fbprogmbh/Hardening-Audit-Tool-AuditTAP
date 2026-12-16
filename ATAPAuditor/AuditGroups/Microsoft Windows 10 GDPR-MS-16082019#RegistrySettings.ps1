@@ -2535,7 +2535,8 @@ $windefrunning = CheckWindefRunning
         
             $allowedNames = @("Windows 10 Home", "Windows 11 Home", "Windows 10 Pro", "Windows 11 Pro")
             $productname = Get-ComputerInfo | select -ExpandProperty OsName
-            if (($allowedNames -contains $productname) -and ($regValue -eq 1)){
+            # OsName is e.g. "Microsoft Windows 10 Pro", so match the edition names as substrings
+            if (($productname -match ($allowedNames -join "|")) -and ($regValue -eq 1)){
                 return @{
                     Message = "Registry value is '$regValue'. Your OS $productname does not support 'Diagnostic data off'."
                     Status = "Warning"

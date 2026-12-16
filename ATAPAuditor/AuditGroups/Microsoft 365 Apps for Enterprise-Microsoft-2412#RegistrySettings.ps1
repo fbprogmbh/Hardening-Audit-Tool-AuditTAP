@@ -18425,7 +18425,7 @@ else {
                 }
             }
             catch [System.Management.Automation.PSArgumentException] {
-                returnS @{
+                return @{
                     Message = "Registry value not found."
                     Status  = "False"
                 }

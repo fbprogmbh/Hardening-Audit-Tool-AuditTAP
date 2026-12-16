@@ -55,7 +55,7 @@ else{
             
                 $saferClients = @("*Server*","*Education*","*Enterprise*")
                 $productname = Get-ComputerInfo | select -ExpandProperty OsName
-                if (($productname -notcontains $saferClients) -and ($regValue -eq 1)){
+                if ((-not ($saferClients | Where-Object { $productname -like $_ })) -and ($regValue -eq 1)){
                     return @{
                         Message = "Registry value is '$regValue'. Your OS $productname does not support 'Diagnostic data off'."
                         Status = "Warning"
