@@ -1591,10 +1591,10 @@ $RootPath = Split-Path $RootPath -Parent
     Test = {
         try {
             $status = get-service -name pcasvc -ErrorAction Stop
-            if($status.Status -ne "Stopped"){
+            if($status.StartType -ne "Disabled"){
                 return @{
-                    Message = "Compliant - AppCompat Service is disabled (no inventory data will be collected)."
-                    Status = "True"
+                    Message = "AppCompat Service is not disabled. Currently: $($status.StartType)"
+                    Status = "False"
                 }
             }
         }
@@ -1618,7 +1618,7 @@ $RootPath = Split-Path $RootPath -Parent
         }
 
         return @{
-            Message = "Compliant"
+            Message = "Compliant - AppCompat Service is disabled (no inventory data will be collected)."
             Status = "True"
         }
     }
@@ -1629,7 +1629,7 @@ $RootPath = Split-Path $RootPath -Parent
     Test = {
         try {
             $status = get-service -name pcasvc -ErrorAction Stop
-            if($status.Status -ne "Stopped"){
+            if($status.StartType -eq "Disabled"){
                 return @{
                     Message = "Compliant - AppCompat Service is disabled (no inventory data will be collected)."
                     Status = "True"
@@ -1659,7 +1659,7 @@ $RootPath = Split-Path $RootPath -Parent
                 Status = "False"
             }
         }
-        catch [System.SystemException]{
+        catch [Microsoft.PowerShell.Commands.ServiceCommandException]{
             return @{
                 Message = "Service not found!"
                 Status = "True"
