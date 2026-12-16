@@ -14,7 +14,7 @@ else
 fi
 
 for auth_file in "$pam_profile_path"/{password-auth,system-auth}; do
-	if grep -Eq '^\s*password\s+([^#\n\r]+\s+)?pam_unix\.so\b' $auth_file | grep -Pv '\bremember=\d\b'; then
+	if grep -P '^\h*password\h+([^#\n\r]+\h+)?pam_unix\.so\b' "$auth_file" | grep -Pq '\bremember=\d+\b'; then
 		echo "- \"remember\" is set in $auth_file"
 		exit 1
 	else

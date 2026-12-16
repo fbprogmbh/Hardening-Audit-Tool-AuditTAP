@@ -12,7 +12,7 @@ for file in ${config_files[@]}; do
 done
 if [[ -n $chosen_file ]]; then
 	current_value=$(grep -E '^\s*\$FileCreateMode' "$chosen_file" | sed -E 's/^\s*\$FileCreateMode\s+//')
-	if [[ -n $current_value && $current_value -le $expected_value ]]; then
+	if [[ $current_value =~ ^[0-7]+$ ]] && (( (8#$current_value & ~8#$expected_value) == 0 )); then
 		echo "FileCreateMode is restricted enough"
 		exit 0
 	else

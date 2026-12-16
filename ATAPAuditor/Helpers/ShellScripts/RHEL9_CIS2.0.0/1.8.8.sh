@@ -8,7 +8,7 @@
     fi
     l_pcl="gdm gdm3"
     for l_pn in $l_pcl; do
-        $l_pq "$l_pn" > /dev/null 2>&1 && l_pkgoutput="$l_pkgoutput\n - Package: \"$l_pn\" exists on the system\n - checking configuration" echo -e "$l_pkgoutput"
+        $l_pq "$l_pn" > /dev/null 2>&1 && l_pkgoutput="$l_pkgoutput\n - Package: \"$l_pn\" exists on the system\n - checking configuration"
     done
     if [ -n "$l_pkgoutput" ]; then
         echo -e "$l_pkgoutput"
