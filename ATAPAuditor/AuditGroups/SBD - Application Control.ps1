@@ -6,15 +6,16 @@ $RootPath = Split-Path $RootPath -Parent
 	Task = "Ensure Windows Defender Application Control (WDAC) is available."
 	Test = {
         # check newer than win10
-        $osVersion = (Get-CimInstance Win32_OperatingSystem).Version
+        $os = Get-CimInstance Win32_OperatingSystem
+        $osVersion = [version]$os.Version
         # check whether system is server version 16 or newer
         $windowsServerVersions = @(
             "Windows Server 2016",
             "Windows Server 2019",
             "Windows Server 2022"
         )
-        $isServer2016newer = $windowsServerVersions -contains $os
-        if( $osVersion -ge '10.0.0.0' -or $isServer2016newer -eq $true){
+        $isServer2016newer = $null -ne ($windowsServerVersions | Where-Object { $os.Caption -like "*$($_)*" })
+        if( $osVersion -ge [version]'10.0.0.0' -or $isServer2016newer -eq $true){
             return @{
                 Message = "Your device supports WDAC."
                 Status = "True"

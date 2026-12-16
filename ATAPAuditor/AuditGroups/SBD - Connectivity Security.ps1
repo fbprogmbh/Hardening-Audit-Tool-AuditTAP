@@ -59,7 +59,7 @@ $listOfInsecureCipherSuites = getListOfInsecureCipherSuites
 	Task = "Ensure WinFW Service is running."
 	Test = {
         try{
-            $value = (Get-Service WinRM -ErrorAction Stop).status
+            $value = (Get-Service mpssvc -ErrorAction Stop).status
             if($value -eq "Running"){
                 return @{
                     Message = "Compliant"
@@ -84,11 +84,12 @@ $listOfInsecureCipherSuites = getListOfInsecureCipherSuites
     Task = "Ensure NetBIOS is set to 'Disabled' for all active Network cards."
     Test = {
         try{
-            $networkCards = Get-WmiObject win32_networkadapterconfiguration -filter 'IPEnabled=true' | select Description, TcpipNetBIOSOptions
+            $networkCards = @(Get-WmiObject win32_networkadapterconfiguration -filter 'IPEnabled=true' | select Description, TcpipNetBIOSOptions)
             $nonCompliantCards = @()
             
             for($i = 0; $i -lt $networkCards.Count; $i++){
-                 if($networkCards[$i].TcpipNetBIOSOptions -ne 0){
+                 # 0 = NetBIOS setting from DHCP server, 1 = enabled, 2 = disabled
+                 if($networkCards[$i].TcpipNetBIOSOptions -ne 2){
                         $nonCompliantCards += $networkCards[$i]
                  }
             }
@@ -130,7 +131,8 @@ $listOfInsecureCipherSuites = getListOfInsecureCipherSuites
 	Task = "Ensure SMBv1 is set to 'Disabled'."
 	Test = {
 		$value = (Get-WindowsOptionalFeature -Online -FeatureName SMB1Protocol).State
-        if($value -eq "Disabled"){
+        # Disabled, DisabledWithPayloadRemoved or feature not present on this system
+        if($null -eq $value -or $value -like "Disabled*"){
             return @{
                 Message = "Compliant"
                 Status = "True"
@@ -1332,7 +1334,7 @@ $listOfInsecureCipherSuites = getListOfInsecureCipherSuites
             }
     
             #check if insecure or weak cipher is inside value
-            $regValues = $regValue.Split(',')
+            $regValues = $regValue.Functions.Split(',')
             $regValues = $regValues -replace ' ', ''
             $weakRulesFound = @()
             $insecureRulesFound = @()
@@ -1371,10 +1373,19 @@ $listOfInsecureCipherSuites = getListOfInsecureCipherSuites
                 }
             }
         }
-        catch {
-            $regValue = Get-ItemProperty -ErrorAction Stop `
-            -Path "Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Cryptography\Configuration\Local\SSL\00010002" `
-            -Name "Functions"
+        catch [System.Management.Automation.PSArgumentException], [System.Management.Automation.ItemNotFoundException] {
+            #No cipher suite order policy found, check local configuration
+            try {
+                $regValue = Get-ItemProperty -ErrorAction Stop `
+                -Path "Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Cryptography\Configuration\Local\SSL\00010002" `
+                -Name "Functions"
+            }
+            catch [System.Management.Automation.PSArgumentException], [System.Management.Automation.ItemNotFoundException] {
+                return @{
+                    Message = "Registry value not found."
+                    Status = "False"
+                }
+            }
             $reference = "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384,TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256,TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384,TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256"
             $res = $regValue.Functions.GetType().Name
     
@@ -1387,7 +1398,7 @@ $listOfInsecureCipherSuites = getListOfInsecureCipherSuites
             }
     
             #check if insecure or weak cipher is inside value
-            $regValues = $regValue -replace ' ', ''
+            $regValues = $regValue.Functions -replace ' ', ''
             $weakRulesFound = @()
             $insecureRulesFound = @()
             foreach($element in $regValues){
