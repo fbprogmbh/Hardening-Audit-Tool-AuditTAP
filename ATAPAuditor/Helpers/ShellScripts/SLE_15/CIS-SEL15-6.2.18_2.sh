@@ -1,2 +1,2 @@
 #!/bin/bash
-awk -F: '($4 == "<shadow-gid>") { print }' /etc/passwd
+awk -F: -v GID="$(awk -F: '($1 == "shadow") { print $3 }' /etc/group)" '($4 == GID) { print }' /etc/passwd

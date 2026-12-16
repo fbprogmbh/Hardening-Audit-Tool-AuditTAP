@@ -124,7 +124,8 @@ function commandExists {
 	Id = "DSBD-006"
 	Task = "Report the count of local interactive users on the system."
 	Test = {
-		$countUsers = (Get-Content /etc/passwd | Where-Object {-not ($_ -match "/usr/sbin/nologin" -or $_ -match "/bin/false" -or $_ -match "/bin/sync")}).Count
+		# login shell (last field) is not one of nologin, false, sync, shutdown, halt in /bin, /sbin, /usr/bin or /usr/sbin
+		$countUsers = (Get-Content /etc/passwd | Where-Object {$_ -notmatch ':(/usr)?/s?bin/(nologin|false|sync|shutdown|halt)$'}).Count
 		$status = switch ($countUsers) {
 			{($PSItem -ge 0) -and ($PSItem -le 2)}{ # 0, 1, 2
 				@{
@@ -164,7 +165,7 @@ function commandExists {
 		$usersAdmin = ($(getent group admin) -split ":")[3]
 		$usersAdm = ($(getent group adm) -split ":")[3]
 		$userIdZero = ($(getent passwd 0) -split ":")[0]
-		$allUsersArr = @($usersSudo, $usersRoot, $usersWheel, $usersAdmin, $usersAdm, $userIdZero) | Where-Object {$_ -ne "" -and $_ -ne $null} | Sort-Object | Get-Unique
+		$allUsersArr = @($usersSudo, $usersRoot, $usersWheel, $usersAdmin, $usersAdm, $userIdZero) -split "," | Where-Object {$_ -ne "" -and $_ -ne $null} | Sort-Object | Get-Unique
 		$status = switch ($allUsersArr.Count) {
 			{($PSItem -ge 0) -and ($PSItem -le 2)}{ # 0, 1, 2
 				@{
@@ -240,10 +241,10 @@ function commandExists {
 	Task = "Ensure AppArmor or SELinux is enabled."
 	Test = {
 		if (commandExists 'aa-status') {
-			$AppArmorStatus = ($(aa-status) -match '^apparmor module is loaded.*$').Count -gt 0
+			$AppArmorStatus = (@(aa-status) -match '^apparmor module is loaded.*$').Count -gt 0
 		}
 		if (commandExists 'getenforce') {
-			$SELinuxStatus = ($(getenforce) -match 'Enforcing$').Count -gt 0
+			$SELinuxStatus = (@(getenforce) -match 'Enforcing$').Count -gt 0
 		}
 
 		if ($AppArmorStatus -or $SELinuxStatus) {
@@ -305,9 +306,9 @@ function commandExists {
 			$nftablesInstalled = [bool]($(dpkg -s nftables 2> /dev/zero) -match 'Status: install').Count
 		}
 		if (commandExists rpm) {
-			$ufwInstalled = [bool]($(rpm -qa) -match '^ufw.+$').Count
-			$iptablesInstalled = [bool]($(rpm -qa) -match '^iptables.+$').Count
-			$nftablesInstalled = [bool]($(rpm -qa) -match '^nftables.+$').Count
+			$ufwInstalled = $ufwInstalled -or [bool]($(rpm -qa) -match '^ufw.+$').Count
+			$iptablesInstalled = $iptablesInstalled -or [bool]($(rpm -qa) -match '^iptables.+$').Count
+			$nftablesInstalled = $nftablesInstalled -or [bool]($(rpm -qa) -match '^nftables.+$').Count
 		}
 		if ($ufwInstalled -or $iptablesInstalled -or $nftablesInstalled) {
 			return @{
@@ -316,7 +317,7 @@ function commandExists {
 			}
 		} else {
 			return @{
-				Message = "Login for root using SSH is permitted."
+				Message = "No firewall (ufw, iptables, nftables) is installed."
 				Status = "False"
 			}
 		}
@@ -346,12 +347,10 @@ function checkFilePermissions {
 	# calculate mode
 	$item = Get-Item $filePath
 	$modeLowerBits = $item.UnixStat.Mode -band 4095 # 4095_(10) = 111111111111_(2) = 7777_(8) = FFF_(16)
-	$mode = [Convert]::ToString($modeLowerBits, 8) # Conversion not necessary in future: https://github.com/PowerShell/PowerShell/issues/16757 , alternative: stat -c '%a' /etc/passwd
-	# check for same or more restricted permissions
-	foreach ($i in 0..($mode.Length - 1)) {
-		if ($mode[$i] -gt $permissionsOct[$i]) {
-			return $false # = less restrictive
-		}
+	$allowedBits = [Convert]::ToInt32($permissionsOct, 8)
+	# check for same or more restricted permissions: no bit may be set that is not set in $permissionsOct
+	if ($modeLowerBits -band (-bnot $allowedBits)) {
+		return $false # = less restrictive
 	}
 	# check owning user and group
 	return $item.User -eq $ownerUserName -and $item.Group -eq $ownerGroupName

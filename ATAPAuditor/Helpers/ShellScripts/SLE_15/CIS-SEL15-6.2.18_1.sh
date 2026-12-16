@@ -1,2 +1,2 @@
 #!/bin/bash
-grep ^shadow:[^:]*:[^:]*:[^:]+ /etc/group
+grep -E '^shadow:[^:]*:[^:]*:[^:]+' /etc/group
