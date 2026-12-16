@@ -52,7 +52,9 @@ done
 [ -n "$l_output3" ] && echo -e "\n\n -- INFO --\n - module: \"$l_mname\" exists in:$l_output3"
 if [ -z "$l_output2" ]; then
 	echo -e "\n- Audit Result:\n ** PASS **\n$l_output\n"
+	exit 0
 else
 	echo -e "\n- Audit Result:\n ** FAIL **\n - Reason(s) for audit failure:\n$l_output2\n"
 	[ -n "$l_output" ] && echo -e "\n- Correctly set:\n$l_output\n"
+	exit 1
 fi

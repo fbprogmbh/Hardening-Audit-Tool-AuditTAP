@@ -5,7 +5,7 @@ unwanted_value=0
 file="/etc/security/pwquality.conf"
 
 # Search for the line containing the parameter with '=' and the unwanted value, even if commented
-line=$(grep -E "^\s*$parameter_config\s*=\s*$unwanted_value\s*$" "$file")
+line=$(grep -Es "^\s*$parameter_config\s*=\s*$unwanted_value\s*$" "$file" /etc/security/pwquality.conf.d/*.conf)
 
 # Check if the unwanted line exists
 if [ -n "$line" ]; then

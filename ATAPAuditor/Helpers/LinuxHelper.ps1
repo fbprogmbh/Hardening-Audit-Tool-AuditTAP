@@ -30,6 +30,10 @@ if (Test-Path "/etc/os-release") {
         "centos" {}
         "fedora" {}
         "opensuse" {}
+        "rocky" {}
+        "almalinux" {}
+        "sles" {}
+        "opensuse-leap" {}
         default {
             throw "Unsupported Linux distribution: $script:LinuxDistroId"
         }
@@ -46,16 +50,18 @@ function Test-PackageInstalled {
     )
 
     switch ($script:LinuxDistroId) {
+        # dpkg-query also succeeds for removed but not purged packages ("deinstall ok config-files"),
+        # so the package status has to be checked
         "ubuntu" 
         { 
-            dpkg-query -W -f='${db:Status-Abbrev}' $PackageName 2>/dev/null | Out-Null
-            return ($LASTEXITCODE -eq 0)
+            $status = dpkg-query -W -f='${Status}' $PackageName 2>/dev/null
+            return ("$status" -match "ok installed")
         }
 
         "debian" 
         { 
-            dpkg-query -W -f='${db:Status-Abbrev}' $PackageName 2>/dev/null | Out-Null
-            return ($LASTEXITCODE -eq 0)
+            $status = dpkg-query -W -f='${Status}' $PackageName 2>/dev/null
+            return ("$status" -match "ok installed")
         }
 
         "rhel" 
@@ -78,6 +84,30 @@ function Test-PackageInstalled {
 
         "opensuse" 
         { 
+            rpm -q $PackageName >/dev/null 2>&1
+            return ($LASTEXITCODE -eq 0)
+        }
+
+        "rocky"
+        {
+            rpm -q $PackageName >/dev/null 2>&1
+            return ($LASTEXITCODE -eq 0)
+        }
+
+        "almalinux"
+        {
+            rpm -q $PackageName >/dev/null 2>&1
+            return ($LASTEXITCODE -eq 0)
+        }
+
+        "sles"
+        {
+            rpm -q $PackageName >/dev/null 2>&1
+            return ($LASTEXITCODE -eq 0)
+        }
+
+        "opensuse-leap"
+        {
             rpm -q $PackageName >/dev/null 2>&1
             return ($LASTEXITCODE -eq 0)
         }
