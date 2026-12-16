@@ -13,9 +13,9 @@
         }
         $setPolicy = [long]$setPolicy
         
-        if (($setPolicy -lt 3 -or $setPolicy -eq 0)) {
+        if (($setPolicy -gt 3 -or $setPolicy -le 0)) {
             return @{
-                Message = "'LockoutBadCount' currently set to: $setPolicy. Expected: x >= 3 and x != 0"
+                Message = "'LockoutBadCount' currently set to: $setPolicy. Expected: x <= 3 and x > 0"
                 Status = "False"
             }
         }
@@ -69,7 +69,8 @@
         }
         $setPolicy = [long]$setPolicy
         
-        if (($setPolicy -lt 15) -and ($setPolicy -ne 0)) {
+        #Setting 0 (until an administrator unlocks) in GroupPolicy translates to -1 in AuditPolicy
+        if (($setPolicy -lt 15) -and ($setPolicy -ne 0) -and ($setPolicy -ne -1)) {
             return @{
                 Message = "'LockoutDuration' currently set to: $setPolicy. Expected: x >= 15 or x == 0"
                 Status = "False"
@@ -97,9 +98,12 @@
         }
         $setPolicy = [long]$setPolicy
         
-        if (($setPolicy -gt 60 -or $setPolicy -eq 0)) {
+        if (($setPolicy -gt 60 -or $setPolicy -le 0)) {
+            if($setPolicy -eq -1){ #Setting 0 in GroupPolicy translates to -1 in AuditPolicy
+                $setPolicy = "Password never expires"
+            }
             return @{
-                Message = "'MaximumPasswordAge' currently set to: $setPolicy. Expected: x <= 60 and x != 0"
+                Message = "'MaximumPasswordAge' currently set to: $setPolicy. Expected: x <= 60 and x > 0"
                 Status = "False"
             }
         }
