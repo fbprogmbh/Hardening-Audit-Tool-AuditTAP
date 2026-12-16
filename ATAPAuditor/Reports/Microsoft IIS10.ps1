@@ -340,8 +340,7 @@ function Test-IISGlobalAuthorization {
 				| Where-Object {
 					$accessType = $_ | Get-IISConfigAttributeValue -AttributeName "accessType"
 					$users = $_ | Get-IISConfigAttributeValue -AttributeName "users"
-					$roles = $_ | Get-IISConfigAttributeValue -AttributeName "roles"
-					($accessType -eq "Allow") -and ($users -eq "*" -or $roles -eq "?")
+					($accessType -eq "Allow") -and ($users -eq "*" -or $users -eq "?")
 				}
 
 				if ($elements.Count -ne 0) {
@@ -1238,8 +1237,7 @@ function Test-IISDotNetTrustLevel {
 			| Get-IISConfigAttributeValue -AttributeName "level"
 
 			# medium trust level should be set in .NET 2.*, but not in later versions
-			if (($appPoolVersion -like "v2.*" -and $level -ne "medium" -or $level -ne "low" -or $level -ne "minimal") `
-			-or ($appPoolVersion -notlike "v4.*" -and -not [string]::IsNullOrEmpty($appPoolVersion))) {
+			if ($appPoolVersion -like "v2.*" -and $level -ne "medium" -and $level -ne "low" -and $level -ne "minimal") {
 				$message = "TrustLevel set to $level"
 				$audit = "False"
 			}
@@ -1290,7 +1288,7 @@ function Test-IISMaxAllowedContentLength {
 				| Get-IISConfigElement -ChildElementName "requestLimits" `
 				| Get-IISConfigAttributeValue -AttributeName "maxAllowedContentLength"
 
-				if ($maxContentLength -ge 0) {
+				if ($maxContentLength -ge 1) {
 					$message += "`n maxContentLength: $maxContentLength"
 				}
 				else {
@@ -2287,11 +2285,8 @@ function Test-IISTLS1_2Enabled {
 				$audit = "False"
 			}
 		}
-		else {
-			$message = "TLS 1.2 is disabled"
-			$audit = "False"
-		}
 
+		# a missing value means the default applies (enabled, not disabled by default)
 		if ($null -ne $Key.GetValue("DisabledByDefault", $null)) {
 			# Get-ItemProperty returns a [UInt32]
 			$value = Get-ItemProperty "$path\Server" | Select-Object -ExpandProperty "DisabledByDefault"
@@ -2299,10 +2294,6 @@ function Test-IISTLS1_2Enabled {
 				$message = "TLS 1.2 is disabled by default"
 				$audit = "False"
 			}
-		}
-		else {
-			$message = "TLS 1.2 is disabled"
-			$audit = "False"
 		}
 	}
 
@@ -2542,10 +2533,11 @@ function Test-IISTLSCipherOrder {
                 Status = "False"
 				Message = "Wrong Registry type! Registry type is '$currentType'. Expected: 'String Value'"
             } | Write-Output
+			return
 		}
 
 		#check if insecure or weak cipher is inside value
-		$regValues = $regValue.Split(',')
+		$regValues = $regValue.Functions.Split(',')
 		$regValues = $regValues -replace ' ', ''
 		$weakRulesFound = @()
 		$insecureRulesFound = @()
@@ -2590,18 +2582,11 @@ function Test-IISTLSCipherOrder {
                 Status  = $status
                 Message = $message
             } | Write-Output
-		}
-
-		if ($regValue -ne $reference) {
-			@{
-				Id      = $id
-				Task    = $task
-				Status  = "True"
-				Message = "Compliant"
-			} | Write-Output
+			return
 		}
 	}
-	catch {
+	catch [System.Management.Automation.ItemNotFoundException], [System.Management.Automation.PSArgumentException] {
+		# policy value does not exist, fall back to the local setting
 		$regValue = Get-ItemProperty -ErrorAction Stop `
 		-Path "Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Cryptography\Configuration\Local\SSL\00010002" `
 		-Name "Functions"
@@ -2625,10 +2610,11 @@ function Test-IISTLSCipherOrder {
                 Status = "False"
                 Message = "Wrong Registry type! Registry type is '$currentType'. Expected: 'Multi-String Value'"
             } | Write-Output
+			return
 		}
 
 		#check if insecure or weak cipher is inside value
-		$regValues = $regValue -replace ' ', ''
+		$regValues = $regValue.Functions -replace ' ', ''
 		$weakRulesFound = @()
 		$insecureRulesFound = @()
 		foreach($element in $regValues){
@@ -2672,15 +2658,7 @@ function Test-IISTLSCipherOrder {
                 Status  = $status
                 Message = $message
             } | Write-Output
-		}
-
-		if ($regValue -ne $reference) {
-			@{
-                Id      = $id
-                Task    = $task
-				Status = "True"
-				Message = "Compliant"
-            } | Write-Output
+			return
 		}
 	}
 	

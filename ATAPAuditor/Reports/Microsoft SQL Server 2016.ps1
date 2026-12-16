@@ -403,7 +403,12 @@ function Test-SQLRemoteAdminConnectionsDisabled {
             $sqlResult = Invoke-Sqlcmd -Query $query -ServerInstance $MachineName -ErrorAction Stop
         }
 
-        if ( ($sqlResult.value_configured -eq 0) -and ($sqlResult.value_in_use -eq 0) ) {
+        if ($null -eq $sqlResult) {
+            # the query returns no rows for clustered instances, where remote admin connections should usually be enabled
+            $obj | Add-Member NoteProperty Status("Not applicable, SQL Server instance is clustered")
+            $obj | Add-Member NoteProperty Audit("None")
+        }
+        elseif ( ($sqlResult.value_configured -eq 0) -and ($sqlResult.value_in_use -eq 0) ) {
             $obj | Add-Member NoteProperty Status("All good")
             $obj | Add-Member NoteProperty Audit("True")
         }
@@ -585,7 +590,7 @@ function Test-SQLServerProtocolsDisabled {
             $obj | Add-Member NoteProperty Audit("False")
         }
     }
-    catch [System.Mangement.Automation.MethodInvocationException] {
+    catch [System.Management.Automation.MethodInvocationException] {
         $obj | Add-Member NoteProperty Status("MachineName not found or sqlInstance not found or accessible")
         $obj | Add-Member NoteProperty Audit("Warning")
     }
@@ -1241,8 +1246,8 @@ function Test-SQLAuthenticationDisabled {
 
         if ($databases.Count -eq 0) {
             $obj = New-Object PSObject
-            $obj | Add-Member NoteProperty ID("7.1")
-            $obj | Add-Member NoteProperty Task("Ensure 'Symmetric Key encryption algorithm' is set to 'AES_128' or higher in non-system databases")
+            $obj | Add-Member NoteProperty ID("3.4")
+            $obj | Add-Member NoteProperty Task("Ensure SQL Authentication is not used in contained databases")
             $obj | Add-Member NoteProperty Status("No databases found")
             $obj | Add-Member NoteProperty Audit("Warning")
             Write-Output $obj
@@ -1295,8 +1300,8 @@ function Test-SQLAuthenticationDisabled {
     catch {
         $obj = New-Object PSObject
         $obj | Add-Member NoteProperty ID("3.4")
-        $obj | Add-Member NoteProperty Task("Ensure CONNECT permissions on the 'guest' user is revoked for database $database")
-        $obj | Add-Member NoteProperty Status("Ensure SQL Authentication is not used for database $database")
+        $obj | Add-Member NoteProperty Task("Ensure SQL Authentication is not used for database $database")
+        $obj | Add-Member NoteProperty Status("Failed to connect to server $instanceName")
         $obj | Add-Member NoteProperty Audit("Warning")
         Write-Output $obj
     }
@@ -1335,17 +1340,14 @@ function Test-SQLServerServiceAccountIsNotAnAdministrator {
 
     $ADSIComputer = [ADSI]("WinNT://$machineName,computer")
     try {
-        $group = $ADSIComputer.psbase.children.find('Administrators', 'Group')
+        # resolve the local Administrators group by its well-known SID, as its name depends on the system language
+        $adminGroupName = (New-Object System.Security.Principal.SecurityIdentifier('S-1-5-32-544')).Translate([System.Security.Principal.NTAccount]).Value.Split('\')[-1]
+        $group = $ADSIComputer.psbase.children.find($adminGroupName, 'Group')
     }
-    catch {
-        try {
-            $group = $ADSIComputer.psbase.children.find('Administratoren', 'Group')
-        }
-        catch [System.Mangement.Automation.MethodInvocationException] {
-            $obj | Add-Member NoteProperty Status("MachineName not found")
-            $obj | Add-Member NoteProperty Audit("Warning")
-            return Write-Output $obj
-        }
+    catch [System.Management.Automation.MethodInvocationException] {
+        $obj | Add-Member NoteProperty Status("MachineName not found")
+        $obj | Add-Member NoteProperty Audit("Warning")
+        return Write-Output $obj
     }
 
     $members = $group.psbase.invoke("members")  | ForEach-Object {
@@ -1365,6 +1367,11 @@ function Test-SQLServerServiceAccountIsNotAnAdministrator {
         }
     }
     foreach ($serviceAccountName in $serviceAccountNames) {
+        # LocalSystem (NT AUTHORITY\SYSTEM) must not be used either
+        if ($serviceAccountName -eq "LocalSystem" -or $serviceAccountName -eq "SYSTEM") {
+            $sqlAdmins += $serviceAccountName
+            continue
+        }
         foreach ($admin in $admins) {
             if ($admin -eq $serviceAccountName) {
                 $sqlAdmins += $serviceAccountName
@@ -1415,17 +1422,14 @@ function Test-SQLAgentServiceAccountIsNotAnAdministrator {
     $ADSIComputer = [ADSI]("WinNT://$machineName,computer")
 
     try {
-        $group = $ADSIComputer.psbase.children.find('Administrators', 'Group')
+        # resolve the local Administrators group by its well-known SID, as its name depends on the system language
+        $adminGroupName = (New-Object System.Security.Principal.SecurityIdentifier('S-1-5-32-544')).Translate([System.Security.Principal.NTAccount]).Value.Split('\')[-1]
+        $group = $ADSIComputer.psbase.children.find($adminGroupName, 'Group')
     }
-    catch {
-        try {
-            $group = $ADSIComputer.psbase.children.find('Administratoren', 'Group')
-        }
-        catch [System.Mangement.Automation.MethodInvocationException] {
-            $obj | Add-Member NoteProperty Status("MachineName not found")
-            $obj | Add-Member NoteProperty Audit("Warning")
-            return Write-Output $obj
-        }
+    catch [System.Management.Automation.MethodInvocationException] {
+        $obj | Add-Member NoteProperty Status("MachineName not found")
+        $obj | Add-Member NoteProperty Audit("Warning")
+        return Write-Output $obj
     }
 
     $members = $group.psbase.invoke("members")  | ForEach-Object {
@@ -1445,6 +1449,11 @@ function Test-SQLAgentServiceAccountIsNotAnAdministrator {
         }
     }
     foreach ($sqlAgentName in $sqlAgentNames) {
+        # LocalSystem (NT AUTHORITY\SYSTEM) must not be used either
+        if ($sqlAgentName -eq "LocalSystem" -or $sqlAgentName -eq "SYSTEM") {
+            $sqlAdmins += $sqlAgentName
+            continue
+        }
         foreach ($admin in $admins) {
             if ($admin -eq $sqlAgentName) {
                 $sqlAdmins += $sqlAgentName
@@ -1495,17 +1504,14 @@ function Test-SQLFullTextServiceAccountIsNotAnAdministrator {
     $ADSIComputer = [ADSI]("WinNT://$machineName,computer")
 
     try {
-        $group = $ADSIComputer.psbase.children.find('Administrators', 'Group')
+        # resolve the local Administrators group by its well-known SID, as its name depends on the system language
+        $adminGroupName = (New-Object System.Security.Principal.SecurityIdentifier('S-1-5-32-544')).Translate([System.Security.Principal.NTAccount]).Value.Split('\')[-1]
+        $group = $ADSIComputer.psbase.children.find($adminGroupName, 'Group')
     }
-    catch {
-        try {
-            $group = $ADSIComputer.psbase.children.find('Administratoren', 'Group')
-        }
-        catch [System.Mangement.Automation.MethodInvocationException] {
-            $obj | Add-Member NoteProperty Status("MachineName not found")
-            $obj | Add-Member NoteProperty Audit("Warning")
-            return Write-Output $obj
-        }
+    catch [System.Management.Automation.MethodInvocationException] {
+        $obj | Add-Member NoteProperty Status("MachineName not found")
+        $obj | Add-Member NoteProperty Audit("Warning")
+        return Write-Output $obj
     }
 
     $members = $group.psbase.invoke("members")  | ForEach-Object {
@@ -1525,6 +1531,11 @@ function Test-SQLFullTextServiceAccountIsNotAnAdministrator {
         }
     }
     foreach ($sqlServiceName in $sqlServiceNames) {
+        # LocalSystem (NT AUTHORITY\SYSTEM) must not be used either
+        if ($sqlServiceName -eq "LocalSystem" -or $sqlServiceName -eq "SYSTEM") {
+            $sqlAdmins += $sqlServiceName
+            continue
+        }
         foreach ($admin in $admins) {
             if ($admin -eq $sqlServiceName) {
                 $sqlAdmins += $sqlServiceName
@@ -2239,19 +2250,31 @@ function Test-SQLLoginAuditingIsSetToFailedAndSuccessfulLogins {
                 $foundSPecifications += $auditSpecification.audit_action_name
             }
         }
-        if ($null -eq $sqlResult) {
+        # all three audit action groups have to be audited
+        $missingSpecifications = @()
+        foreach ($requiredSpecification in @("AUDIT_CHANGE_GROUP", "FAILED_LOGIN_GROUP", "SUCCESSFUL_LOGIN_GROUP")) {
+            if ($auditSpecifications.audit_action_name -notcontains $requiredSpecification) {
+                $missingSpecifications += $requiredSpecification
+            }
+        }
+        if ($null -eq $sqlResults) {
             $obj | Add-Member NoteProperty Status("TrackLogins file not found")
             $obj | Add-Member NoteProperty Audit("Warning")
         }
         else {
-            if ($foundSpecifications.count -eq 0) {
+            if ($foundSpecifications.count -eq 0 -and $missingSpecifications.Count -eq 0) {
                 $obj | Add-Member NoteProperty Status("All good")
                 $obj | Add-Member NoteProperty Audit("True")
             }
             else {
-                [string]$s = $null
-                $s = $foundSpecifications -join ", "
-                $obj | Add-Member NoteProperty Status("Found following specifications: $s")
+                $messages = @()
+                if ($foundSpecifications.count -gt 0) {
+                    $messages += "Found following specifications: " + ($foundSpecifications -join ", ")
+                }
+                if ($missingSpecifications.Count -gt 0) {
+                    $messages += "Missing following specifications: " + ($missingSpecifications -join ", ")
+                }
+                $obj | Add-Member NoteProperty Status($messages -join "`n")
                 $obj | Add-Member NoteProperty Audit("False")
             }
         }
@@ -2476,12 +2499,12 @@ function Test-SQLAsymmetricKeySize {
         foreach ($database in $databases) {
             $obj = New-Object PSObject
             $obj | Add-Member NoteProperty ID("7.2.$index")
-            $obj | Add-Member NoteProperty Task("Ensure CONNECT permissions on the 'guest' user is revoked for database $database")
+            $obj | Add-Member NoteProperty Task("Ensure Asymmetric Key Size is set to 'greater than or equal to 2048' for database $database")
 
             $query = "USE [$database]
             GO
             SELECT db_name() AS db_name, name AS Key_Name
-            FROM sys.symmetric_keys
+            FROM sys.asymmetric_keys
             WHERE key_length < 2048
             AND db_id() > 4;
             GO"
@@ -2548,7 +2571,7 @@ function Test-SQLServerBrowserService {
     $obj | Add-Member NoteProperty Task("Ensure 'SQL Server Browser Service' is configured correctly")
 
     try {
-        $sqlBrowserService = Get-Service -name 'sqlbrowser'
+        $sqlBrowserService = Get-Service -name 'sqlbrowser' -ErrorAction Stop
 
         if ($sqlBrowserService.Status -eq 'stopped') {
             if ($sqlBrowserService.StartType -eq 'Disabled') {
