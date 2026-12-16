@@ -1,7 +1,7 @@
 function Get-IPv6Disabled{
     $test1 = sysctl net.ipv6.conf.all.disable_ipv6
     $test2 = sysctl net.ipv6.conf.default.disable_ipv6
-    $grep = grep -E '^\s*net\.ipv6\.conf\.(all|default)\.disable_ipv6\s*=\s*1\b(\s+#.*)?$'/etc/sysctl.conf /etc/sysctl.d/*.conf | cut -d: -f2
+    $grep = grep -E '^\s*net\.ipv6\.conf\.(all|default)\.disable_ipv6\s*=\s*1\b(\s+#.*)?$' /etc/sysctl.conf /etc/sysctl.d/*.conf | cut -d: -f2
     if($test1 -match "net.ipv6.conf.all.disable_ipv6 = 1" -and $test2 -match "net.ipv6.conf.default.disable_ipv6 = 1" -and $grep -match "net.ipv6.conf.all.disable_ipv6 = 1" -and $grep -match "net.ipv6.conf.default.disable_ipv6 = 1"){
         return $true
     }
@@ -459,19 +459,17 @@ $isIPv6Disabled = Get-IPv6Disabled
     Task = "Ensure nodev option set on removable media partitions"
     Test = {
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
-        $path = $parentPath+"/Helpers/ShellScripts/CIS-Ubuntu-1.1.19-1.1.21.sh"
-        $result=bash $path
-        foreach($line in $result){
-            if(!($line -match "nodev")){
-                return @{
-                    Message = "Not-Compliant"
-                    Status = "False"
-                }
+        $path = $parentPath+"/Helpers/ShellScripts/Ubuntu20.04/CIS-Ubuntu-1.1.19-1.1.21.sh"
+        $result=bash $path nodev
+        if($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")){
+            return @{
+                Message = "Compliant"
+                Status = "True"
             }
         }
         return @{
-            Message = "Compliant"
-            Status = "True"
+            Message = "Not-Compliant"
+            Status = "False"
         }
     }
 }
@@ -480,19 +478,17 @@ $isIPv6Disabled = Get-IPv6Disabled
     Task = "Ensure nosuid option set on removable media partitions"
     Test = {
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
-        $path = $parentPath+"/Helpers/ShellScripts/CIS-Ubuntu-1.1.19-1.1.21.sh"
-        $result=bash $path
-        foreach($line in $result){
-            if(!($line -match "nosuid")){
-                return @{
-                    Message = "Not-Compliant"
-                    Status = "False"
-                }
+        $path = $parentPath+"/Helpers/ShellScripts/Ubuntu20.04/CIS-Ubuntu-1.1.19-1.1.21.sh"
+        $result=bash $path nosuid
+        if($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")){
+            return @{
+                Message = "Compliant"
+                Status = "True"
             }
         }
         return @{
-            Message = "Compliant"
-            Status = "True"
+            Message = "Not-Compliant"
+            Status = "False"
         }
     }
 }
@@ -501,19 +497,17 @@ $isIPv6Disabled = Get-IPv6Disabled
     Task = "Ensure noexec option set on removable media partitions"
     Test = {
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
-        $path = $parentPath+"/Helpers/ShellScripts/CIS-Ubuntu-1.1.19-1.1.21.sh"
-        $result=bash $path
-        foreach($line in $result){
-            if(!($line -match "noexec")){
-                return @{
-                    Message = "Not-Compliant"
-                    Status = "False"
-                }
+        $path = $parentPath+"/Helpers/ShellScripts/Ubuntu20.04/CIS-Ubuntu-1.1.19-1.1.21.sh"
+        $result=bash $path noexec
+        if($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")){
+            return @{
+                Message = "Compliant"
+                Status = "True"
             }
         }
         return @{
-            Message = "Compliant"
-            Status = "True"
+            Message = "Not-Compliant"
+            Status = "False"
         }
     }
 }
@@ -522,7 +516,7 @@ $isIPv6Disabled = Get-IPv6Disabled
     Task = "Ensure sticky bit is set on all world-writable directories"
     Test = {
         try{
-            $result = bash -c "df --local -P | awk '{if (NR!=1) print $6}' | xargs -I '{}' find '{}' -xdev -type d \( -perm -0002 -a ! -perm -1000 \) 2> /dev/null"
+            $result = bash -c "df --local -P | awk '{if (NR!=1) print `$6}' | xargs -I '{}' find '{}' -xdev -type d \( -perm -0002 -a ! -perm -1000 \) 2> /dev/null"
             if($result -eq $null){
                 return @{
                     Message = "Compliant"
@@ -665,7 +659,7 @@ $isIPv6Disabled = Get-IPv6Disabled
     Task = "Ensure permissions on bootloader config are not overridden"
     Test = {
         $output = grep -E '^\s*chmod\s+[0-7][0-7][0-7]\s+\$\{grub_cfg\}\.new' -A 1 -B1 /usr/sbin/grub-mkconfig
-        if($output -match 'hmod 400 ${grub_cfg}.new || true'){
+        if($output -match 'chmod 400 \$\{grub_cfg\}\.new \|\| true'){
             return @{
                 Message = "Compliant"
                 Status = "True"
@@ -1614,7 +1608,7 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
     Task = "Ensure wireless interfaces are disabled"
     Test = {
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
-        $path = $parentPath+"/Helpers/ShellScripts/CIS-Ubuntu-3.1.2.sh"
+        $path = $parentPath+"/Helpers/ShellScripts/Debian_11/CIS-Debian-3.1.2.sh"
         $result=bash $path
         if($result -match "Wireless is not enabled"){
             return @{
@@ -2473,9 +2467,9 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
     Task = "Ensure audit_backlog_limit is sufficient"
     Test = {
         $test1 = grep "^\s*linux" /boot/grub/grub.cfg | grep -v "audit_backlog_limit="
-        $test2 = grep "^\s*linux" /boot/grub/grub.cfg | grep "audit_backlog_limit=" | sed 's/^.*\(audit_backlog_limit=[\/a-z]*\).*$/\1/' | cut -f2 -d'='
-        $test2 = [int] $test2
-        if($test1 -eq $null -and $test2 -ge 8192){
+        $test2 = grep "^\s*linux" /boot/grub/grub.cfg | grep "audit_backlog_limit=" | sed 's/^.*\(audit_backlog_limit=[0-9]*\).*$/\1/' | cut -f2 -d'='
+        $test3 = $test2 | Where-Object { !($_ -match '^\d+$') -or [int]$_ -lt 8192 }
+        if($test1 -eq $null -and $test2 -ne $null -and $test3 -eq $null){
             return @{
                 Message = "Compliant"
                 Status = "True"
@@ -3101,7 +3095,7 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
     Id = "4.1.17"
     Task = "Ensure the audit configuration is immutable"
     Test = {
-        $test1 = grep "^\s*[^#]" /etc/audit/rules.d/*.rules | tail -l
+        $test1 = grep "^\s*[^#]" /etc/audit/rules.d/*.rules | tail -n 1
         if($test1 -match "-e 2"){
             return @{
                 Message = "Compliant"
@@ -3602,7 +3596,7 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
     Task = "Ensure SSH access is limited"
     Test = {
         try{
-            $result = bash -c "/usr/sbin/sshd -T -C user=root -C host="$(hostname)" -C addr="$(grep $(hostname) /etc/hosts | awk '{print $1}')" | grep -Ei '^\s*(allow|deny)(users|groups)\s+\S+'"
+            $result = /usr/sbin/sshd -T -C user=root -C host="$(hostname)" -C addr="$(grep $(hostname) /etc/hosts | awk '{print $1}')" | grep -Ei '^\s*(allow|deny)(users|groups)\s+\S+'
             if($result -match "allowusers" -or $result -match "allowgroups" -or $result -match "denyusers" -or $result -match "denygroups"){
                 return @{
                     Message = "Compliant"
@@ -3705,7 +3699,7 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
                     Status = "False"
                 }
             }
-            if($test1 -le 4 -and $test2 -eq $null){
+            if($test1 -match '^\d+$' -and [int]$test1 -le 4 -and $test2 -eq $null){
                 return @{
                     Message = "Compliant"
                     Status = "True"
@@ -3933,7 +3927,7 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
     Task = "Ensure only strong Key Exchange algorithms are used"
     Test = {
         try{
-            $test1 = /usr/sbin/sshd -T -C user=root -C host="$(hostname)" -C addr="$(grep $(hostname) /etc/hosts | awk '{print $1}')" | grep -Ei'^\s*kexalgorithms\s+([^#]+,)?(diffie-hellman-group1-sha1|diffie-hellman-group14-sha1|diffie-hellman-group-exchange-sha1)\b'
+            $test1 = /usr/sbin/sshd -T -C user=root -C host="$(hostname)" -C addr="$(grep $(hostname) /etc/hosts | awk '{print $1}')" | grep -Ei '^\s*kexalgorithms\s+([^#]+,)?(diffie-hellman-group1-sha1|diffie-hellman-group14-sha1|diffie-hellman-group-exchange-sha1)\b'
             try{
                 $test2 = grep -Ei '^\s*kexalgorithms\s+([^#]+,)?(diffie-hellman-group1-sha1|diffie-hellman-group14-sha1|diffie-hellman-group-exchange-sha1)\b' /etc/ssh/sshd_config
             }
@@ -3979,7 +3973,7 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
                     Status = "False"
                 }
             }
-            if(($test1 -ge 1 -and $test1 -le 300) -and ($test2 -ge 1 -and $test2 -le 3) -and $test3 -eq $null -and $test4 -eq $null){
+            if(($test1 -match '^\d+$' -and [int]$test1 -ge 1 -and [int]$test1 -le 300) -and ($test2 -match '^\d+$' -and [int]$test2 -ge 1 -and [int]$test2 -le 3) -and $test3 -eq $null -and $test4 -eq $null){
                 return @{
                     Message = "Compliant"
                     Status = "True"
@@ -4013,7 +4007,7 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
                     Status = "False"
                 }
             }
-            if(($test1 -ge 1 -and $test1 -le 60) -and $test2 -eq $null){
+            if(($test1 -match '^\d+$' -and [int]$test1 -ge 1 -and [int]$test1 -le 60) -and $test2 -eq $null){
                 return @{
                     Message = "Compliant"
                     Status = "True"
@@ -4149,10 +4143,7 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
                     Status = "False"
                 }
             }
-            $value1 = $test1 | cut -d ':' -f 1
-            $value2 = $test1 | cut -d ':' -f 2
-            $value3 = $test1 | cut -d ':' -f 3
-            if($value1 -ge 10 -and $value2 -ge 30 -and $value3 -ge 60 -and $test2 -eq $null){
+            if($test1 -match 'maxstartups\s+(\d+):(\d+):(\d+)' -and [int]$Matches[1] -le 10 -and [int]$Matches[2] -le 30 -and [int]$Matches[3] -le 60 -and $test2 -eq $null){
                 return @{
                     Message = "Compliant"
                     Status = "True"
@@ -4187,7 +4178,7 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
                     Status = "False"
                 }
             }
-            if($test1 -le 10 -and $test2 -eq $null){
+            if($test1 -match '^\d+$' -and [int]$test1 -le 10 -and $test2 -eq $null){
                 return @{
                     Message = "Compliant"
                     Status = "True"
@@ -4210,10 +4201,10 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
     Id = "5.4.1"
     Task = "Ensure password creation requirements are configured"
     Test = {
-        $test1 = grep '^\s*minlen\s*' /etc/security/pwquality.conf | cut -d ' ' -f 3
-        $test2 = grep '^\s*minclass\s*' /etc/security/pwquality.conf | cut -d ' ' -f 3
-        $test3 = grep -E '^\s*password\s+(requisite|required)\s+pam_pwquality\.so\s+(\S+\s+)*retry=[1-3]\s*(\s+\S+\s*)*(\s+#.*)?$' /etc/pam.d/common-password | cut -d '=' -f 2
-        if($test1 -ge 14 -and $test2 -eq 4 -and $test3 -le 3){
+        $test1 = grep -Po '^\s*minlen\s*=\s*\K\d+' /etc/security/pwquality.conf | tail -n 1
+        $test2 = grep -Po '^\s*minclass\s*=\s*\K\d+' /etc/security/pwquality.conf | tail -n 1
+        $test3 = grep -E '^\s*password\s+(requisite|required)\s+pam_pwquality\.so\s+(\S+\s+)*retry=[1-3]\s*(\s+\S+\s*)*(\s+#.*)?$' /etc/pam.d/common-password
+        if($test1 -match '^\d+$' -and [int]$test1 -ge 14 -and $test2 -match '^\d+$' -and [int]$test2 -eq 4 -and $test3 -ne $null){
             return @{
                 Message = "Compliant"
                 Status = "True"
@@ -4247,8 +4238,8 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
     Id = "5.4.3"
     Task = "Ensure password reuse is limited"
     Test = {
-        $test1 = grep -E '^\s*password\s+required\s+pam_pwhistory\.so\s+([^#]+\s+)?remember=([5-9]|[1-9][0-9]+)\b' /etc/pam.d/common-password | cut -d '=' -f 2
-        if($test1 -ge 5){
+        $test1 = grep -E '^\s*password\s+required\s+pam_pwhistory\.so\s+([^#]+\s+)?remember=([5-9]|[1-9][0-9]+)\b' /etc/pam.d/common-password
+        if($test1 -ne $null){
             return @{
                 Message = "Compliant"
                 Status = "True"
@@ -4281,9 +4272,9 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
     Id = "5.5.1.1"
     Task = "Ensure minimum days between password changes is configured"
     Test = {
-        $test1 = grep PASS_MIN_DAYS /etc/login.defs | cut -d ' ' -f 2
+        $test1 = grep -Po '^\s*PASS_MIN_DAYS\s+\K\d+' /etc/login.defs | tail -n 1
         $test2 = awk -F : '(/^[^:]+:[^!*]/ && $4 < 1){print $1 " " $4}' /etc/shadow
-        if($test1 -ge 1 -and $test2 -eq $null){
+        if($test1 -match '^\d+$' -and [int]$test1 -ge 1 -and $test2 -eq $null){
             return @{
                 Message = "Compliant"
                 Status = "True"
@@ -4300,14 +4291,12 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
     Task = "Ensure password expiration is 365 days or less"
     Test = {
         try{
-            $res=grep PASS_MAX_DAYS /etc/login.defs | tail -1 | cut -d ' ' -f 1
-            $res=$res.substring($res.Length -3)
+            $res=grep -Po '^\s*PASS_MAX_DAYS\s+\K\d+' /etc/login.defs | tail -n 1
 
-            $min=grep PASS_MIN_DAYS /etc/login.defs | tail -1 | cut -d ' ' -f 2
-            $min=$min.substring($min.Length -1)
+            $min=grep -Po '^\s*PASS_MIN_DAYS\s+\K\d+' /etc/login.defs | tail -n 1
 
             $test1 = awk -F: '(/^[^:]+:[^!*]/ && ($5>365 || $5~/([0-1]|-1|\s*)/)){print $1 " " $5}' /etc/shadow
-            if($res -le 365 -and $res -gt $min -and $test1 -eq $null){
+            if($res -match '^\d+$' -and $min -match '^\d+$' -and [int]$res -le 365 -and [int]$res -gt [int]$min -and $test1 -eq $null){
                 return @{
                     Message = "Compliant"
                     Status = "True"
@@ -4330,9 +4319,9 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
     Id = "5.5.1.3"
     Task = "Ensure password expiration warning days is 7 or more"
     Test = {
-        $test1 = grep PASS_WARN_AGE /etc/login.defs | cut -d ' ' -f 2
-        $test2 = bash -c "awk -F: '(/^[^:]+:[^!*]/ && `$6<7){print `$1 " " `$6}' /etc/shadow"
-        if($test1 -ge 7 -and $test2 -eq $null){
+        $test1 = grep -Po '^\s*PASS_WARN_AGE\s+\K\d+' /etc/login.defs | tail -n 1
+        $test2 = bash -c "awk -F: '(/^[^:]+:[^!*]/ && `$6<7){print `$1, `$6}' /etc/shadow"
+        if($test1 -match '^\d+$' -and [int]$test1 -ge 7 -and $test2 -eq $null){
             return @{
                 Message = "Compliant"
                 Status = "True"
@@ -4348,8 +4337,8 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
     Id = "5.5.1.4"
     Task = "Ensure inactive password lock is 30 days or less"
     Test = {
-        $test1 =  /usr/sbin/useradd -D | grep INACTIVE | cut -d '=' -2
-        if($test1 -le 30){
+        $test1 =  /usr/sbin/useradd -D | grep INACTIVE | cut -d '=' -f 2
+        if($test1 -match '^\d+$' -and [int]$test1 -le 30){
             return @{
                 Message = "Compliant"
                 Status = "True"
@@ -4366,9 +4355,9 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
     Task = "Ensure all users last password change date is in the past"
     Test = {
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
-        $path = $parentPath+"/Helpers/ShellScripts/CIS-Ubuntu-5.5.1.5.sh"
+        $path = $parentPath+"/Helpers/ShellScripts/Debian_11/CIS-Debian-5.5.1.5.sh"
         $result=bash $path
-        if($result -eq $null){
+        if((Test-Path $path) -and $result -eq $null){
             return @{
                 Message = "Compliant"
                 Status = "True"
@@ -4384,9 +4373,10 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
     Id = "5.5.2"
     Task = "Ensure system accounts are secured"
     Test = {
-        $test1 = awk -F: '$1!~/(root|sync|shutdown|halt|^\+)/ && $3<'"$(awk '/^\s*UID_MIN/{print $2}' /etc/login.defs)"' && $7!~/((\/usr)?\/sbin\/nologin)/ && $7!~/(\/bin)?\/false/ {print}' /etc/passwd
-        $test2 = awk -F: '($1!~/(root|^\+)/ && $3<'"$(awk '/^\s*UID_MIN/{print $2}'/etc/login.defs)"') {print $1}' /etc/passwd | xargs -I '{}' passwd -S '{}' | awk '($2!~/LK?/) {print $1}'
-        if($test1 -eq $null -and $test2 -eq $null){
+        $parentPath = Split-Path -Parent -Path $PSScriptRoot
+        $path = $parentPath+"/Helpers/ShellScripts/Debian_11/CIS-Debian-5.5.2.sh"
+        $result=bash $path
+        if((Test-Path $path) -and $result -eq $null){
             return @{
                 Message = "Compliant"
                 Status = "True"
@@ -4684,7 +4674,7 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
     Id = "6.2.1"
     Task = "Ensure accounts in /etc/passwd use shadowed passwords"
     Test = {
-        $test1 = awk -F: '($2 != "x" ) { print $1 " is not set to shadowed passwords "}'/etc/passwd
+        $test1 = awk -F: '($2 != "x" ) { print $1 " is not set to shadowed passwords "}' /etc/passwd
         if($test1 -eq $null){
             return @{
                 Message = "Compliant"
@@ -4719,9 +4709,9 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
     Task = "Ensure all groups in /etc/passwd exist in /etc/group"
     Test = {
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
-        $path = $parentPath+"/Helpers/ShellScripts/CIS-Ubuntu-6.2.3.sh"
+        $path = $parentPath+"/Helpers/ShellScripts/Debian_11/CIS-Debian-6.2.3.sh"
         $result=bash $path
-        if($result -eq $null){
+        if((Test-Path $path) -and $result -eq $null){
             return @{
                 Message = "Compliant"
                 Status = "True"
@@ -4738,9 +4728,9 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
     Task = "Ensure all users' home directories exist"
     Test = {
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
-        $path = $parentPath+"/Helpers/ShellScripts/CIS-Ubuntu-6.2.4.sh"
+        $path = $parentPath+"/Helpers/ShellScripts/Ubuntu20.04/CIS-Ubuntu-6.2.4.sh"
         $result=bash $path
-        if($result -eq $null){
+        if((Test-Path $path) -and $result -eq $null){
             return @{
                 Message = "Compliant"
                 Status = "True"
@@ -4778,9 +4768,9 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
     Task = "Ensure users' home directories permissions are 750 or more restrictive"
     Test = {
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
-        $path = $parentPath+"/Helpers/ShellScripts/CIS-Ubuntu-6.2.6.sh"
+        $path = $parentPath+"/Helpers/ShellScripts/Ubuntu20.04/CIS-Ubuntu-6.2.6.sh"
         $result=bash $path
-        if($result -eq $null){
+        if((Test-Path $path) -and $result -eq $null){
             return @{
                 Message = "Compliant"
                 Status = "True"
@@ -4797,9 +4787,9 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
     Task = "Ensure users' dot files are not group or world writable"
     Test = {
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
-        $path = $parentPath+"/Helpers/ShellScripts/CIS-Ubuntu-6.2.7.sh"
+        $path = $parentPath+"/Helpers/ShellScripts/Ubuntu20.04/CIS-Ubuntu-6.2.7.sh"
         $result=bash $path
-        if($result -eq $null){
+        if((Test-Path $path) -and $result -eq $null){
             return @{
                 Message = "Compliant"
                 Status = "True"
@@ -4816,7 +4806,7 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
     Task = "Ensure no users have .netrc files"
     Test = {
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
-        $path = $parentPath+"/Helpers/ShellScripts/CIS-Ubuntu-6.2.8.sh"
+        $path = $parentPath+"/Helpers/ShellScripts/Ubuntu20.04/CIS-Ubuntu-6.2.8.sh"
         $result=bash $path
         if($result -match "FAILED"){
             return @{
@@ -4830,7 +4820,7 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
                 Status = "Warning"
             }
         }
-        if($result -eq $null){
+        if((Test-Path $path) -and $result -eq $null){
             return @{
                 Message = "Compliant"
                 Status = "True"
@@ -4847,9 +4837,9 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
     Task = "Ensure no users have .forward files"
     Test = {
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
-        $path = $parentPath+"/Helpers/ShellScripts/CIS-Ubuntu-6.2.9.sh"
+        $path = $parentPath+"/Helpers/ShellScripts/Debian_11/CIS-Debian-6.2.9.sh"
         $result=bash $path
-        if($result -eq $null){
+        if((Test-Path $path) -and $result -eq $null){
             return @{
                 Message = "Compliant"
                 Status = "True"
@@ -4866,9 +4856,9 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
     Task = "Ensure no users have .rhosts files"
     Test = {
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
-        $path = $parentPath+"/Helpers/ShellScripts/CIS-Ubuntu-6.2.10.sh"
+        $path = $parentPath+"/Helpers/ShellScripts/Ubuntu20.04/CIS-Ubuntu-6.2.10.sh"
         $result=bash $path
-        if($result -eq $null){
+        if((Test-Path $path) -and $result -eq $null){
             return @{
                 Message = "Compliant"
                 Status = "True"
@@ -4902,9 +4892,9 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
     Task = "Ensure root PATH Integrity"
     Test = {
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
-        $path = $parentPath+"/Helpers/ShellScripts/CIS-Ubuntu-6.2.12.sh"
+        $path = $parentPath+"/Helpers/ShellScripts/RHEL9/CIS100_RHEL9_628.sh"
         $result=bash $path
-        if($result -eq $null){
+        if((Test-Path $path) -and $result -eq $null){
             return @{
                 Message = "Compliant"
                 Status = "True"
@@ -4921,9 +4911,9 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
     Task = "Ensure no duplicate UIDs exist"
     Test = {
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
-        $path = $parentPath+"/Helpers/ShellScripts/CIS-Ubuntu-6.2.13.sh"
+        $path = $parentPath+"/Helpers/ShellScripts/Debian_11/CIS-Debian-6.2.5.sh"
         $result=bash $path
-        if($result -eq $null){
+        if((Test-Path $path) -and $result -eq $null){
             return @{
                 Message = "Compliant"
                 Status = "True"
@@ -4940,9 +4930,9 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
     Task = "Ensure no duplicate GIDs exist"
     Test = {
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
-        $path = $parentPath+"/Helpers/ShellScripts/CIS-Ubuntu-6.2.14.sh"
+        $path = $parentPath+"/Helpers/ShellScripts/Debian_11/CIS-Debian-6.2.6.sh"
         $result=bash $path
-        if($result -eq $null){
+        if((Test-Path $path) -and $result -eq $null){
             return @{
                 Message = "Compliant"
                 Status = "True"
@@ -4959,9 +4949,9 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
     Task = "Ensure no duplicate user names exist"
     Test = {
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
-        $path = $parentPath+"/Helpers/ShellScripts/CIS-Ubuntu-6.2.15.sh"
+        $path = $parentPath+"/Helpers/ShellScripts/Debian_11/CIS-Debian-6.2.7.sh"
         $result=bash $path
-        if($result -eq $null){
+        if((Test-Path $path) -and $result -eq $null){
             return @{
                 Message = "Compliant"
                 Status = "True"
@@ -4978,9 +4968,9 @@ elseif($chrony -match "False" -and $timesyncd -notmatch "enabled"){
     Task = "Ensure no duplicate group names exist"
     Test = {
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
-        $path = $parentPath+"/Helpers/ShellScripts/CIS-Ubuntu-6.2.16.sh"
+        $path = $parentPath+"/Helpers/ShellScripts/Debian_11/CIS-Debian-6.2.8.sh"
         $result=bash $path
-        if($result -eq $null){
+        if((Test-Path $path) -and $result -eq $null){
             return @{
                 Message = "Compliant"
                 Status = "True"

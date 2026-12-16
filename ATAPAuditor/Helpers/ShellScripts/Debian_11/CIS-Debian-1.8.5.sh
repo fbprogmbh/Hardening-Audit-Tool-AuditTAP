@@ -21,8 +21,7 @@
         l_kfd2="/etc/dconf/db/$(grep -Psril '^\h*lock-delay\h*=\h*uint32\h+\d+\b' /etc/dconf/db/*/ | awk -F'/' '{split($(NF-1),a,".");print a[1]}').d"       #set directory of key file to be locked
         if [ -d "$l_kfd" ]; then # If key file directory doesn't exist, options can't be locked
             if
-                grep -Prilq '\/org\/gnome\/desktop\/session\/idle-delay\b'
-                "$l_kfd"
+                grep -Prilq '\/org\/gnome\/desktop\/session\/idle-delay\b' "$l_kfd"
             then
                 l_output="$l_output\n - \"idle-delay\" is locked in \"$(
                     grep -Pril '\/org\/gnome\/desktop\/session\/idle-delay\b' "$l_kfd"
@@ -35,12 +34,10 @@
         fi
         if [ -d "$l_kfd2" ]; then # If key file directory doesn't exist, options can't be locked
             if
-                grep -Prilq '\/org\/gnome\/desktop\/screensaver\/lock-delay\b'
-                "$l_kfd2"
+                grep -Prilq '\/org\/gnome\/desktop\/screensaver\/lock-delay\b' "$l_kfd2"
             then
                 l_output="$l_output\n - \"lock-delay\" is locked in \"$(
-                    grep -
-                    Pril '\/org\/gnome\/desktop\/screensaver\/lock-delay\b' "$l_kfd2"
+                    grep -Pril '\/org\/gnome\/desktop\/screensaver\/lock-delay\b' "$l_kfd2"
                 )\""
             else
                 l_output2="$l_output2\n - \"lock-delay\" is not locked"

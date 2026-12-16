@@ -16,8 +16,7 @@ Package: \"$l_pn\" exists on the system\n - checking configuration"
         echo -e "$l_pkgoutput"
         # Look for existing settings and set variables if they exist
         l_gdmfile="$(
-            grep -Prils '^\h*banner-message-enable\b'
-            /etc/dconf/db/*.d
+            grep -Prils '^\h*banner-message-enable\b' /etc/dconf/db/*.d
         )"
         if [ -n "$l_gdmfile" ]; then
             # Set profile name based on dconf db directory ({PROFILE_NAME}.d)
@@ -39,8 +38,7 @@ in \"$l_gdmfile\"\n - banner-message-text is set to:\n - \"$l_lsbt\""
 not set"
             fi
             if
-                grep -Pq "^\h*system-db:$l_gdmprofile"
-                /etc/dconf/profile/"$l_gdmprofile"
+                grep -Pq "^\h*system-db:$l_gdmprofile" /etc/dconf/profile/"$l_gdmprofile"
             then
                 l_output="$l_output\n - The \"$l_gdmprofile\" profile exists"
             else

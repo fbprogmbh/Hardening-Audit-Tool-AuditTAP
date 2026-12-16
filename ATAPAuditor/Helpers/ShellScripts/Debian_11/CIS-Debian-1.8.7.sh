@@ -21,12 +21,10 @@
         l_kfd2="/etc/dconf/db/$(grep -Psril '^\h*automount-open\b' /etc/dconf/db/*/ | awk -F'/' '{split($(NF-1),a,".");print a[1]}' ).d" #set directory of key file to be locked
         if [ -d "$l_kfd" ]; then # If key file directory doesn't exist, options can't be locked
             if
-                grep -Piq '^\h*\/org/gnome\/desktop\/media-handling\/automount\b'
-                "$l_kfd"
+                grep -Piq '^\h*\/org/gnome\/desktop\/media-handling\/automount\b' "$l_kfd"
             then
                 l_output="$l_output\n - \"automount\" is locked in \"$(
-                    grep -Pil
-                    '^\h*\/org/gnome\/desktop\/media-handling\/automount\b' "$l_kfd"
+                    grep -Pil '^\h*\/org/gnome\/desktop\/media-handling\/automount\b' "$l_kfd"
                 )\""
             else
                 l_output2="$l_output2\n - \"automount\" is not locked"
@@ -36,11 +34,9 @@
 locked"
         fi
         if [ -d "$l_kfd2" ]; then # If key file directory doesn't exist, options can't be locked
-            if grep -Piq '^\h*\/org/gnome\/desktop\/media-handling\/automount-
-open\b' "$l_kfd2"; then
+            if grep -Piq '^\h*\/org/gnome\/desktop\/media-handling\/automount-open\b' "$l_kfd2"; then
                 l_output="$l_output\n - \"lautomount-open\" is locked in \"$(
-                    grep
-                    -Pril '^\h*\/org/gnome\/desktop\/media-handling\/automount-open\b' "$l_kfd2"
+                    grep -Pril '^\h*\/org/gnome\/desktop\/media-handling\/automount-open\b' "$l_kfd2"
                 )\""
             else
                 l_output2="$l_output2\n - \"automount-open\" is not locked"
