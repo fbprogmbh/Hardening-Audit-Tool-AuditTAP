@@ -769,7 +769,8 @@ h3 {
               width: fit-content;
     align-items: center;
     gap: 8px;
-   
+   margin-left: auto;
+   margin-right:auto;
     white-space: nowrap;
     color: var(--c-muted);
     font-size: var(--text-xs);
@@ -1016,7 +1017,7 @@ h3 {
     min-width: 1px;
     transition: width 0.25s ease;
     background: linear-gradient(90deg,
-            rgba(255, 255, 255, 1) 0px,
+            rgba(255, 255, 255, 0.7) 0px,
             rgba(255, 255, 255, 0.4) 2px,
 
             rgba(255, 255, 255, 0.3) 16px,
