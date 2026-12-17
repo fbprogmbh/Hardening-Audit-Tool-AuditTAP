@@ -30,12 +30,12 @@
     --border-black: rgba(0, 0, 0, 1);
 
 
-    --text-xs: 0.75rem;
-    --text-sm: 0.875rem;
-    --text-base: 1rem;
-    --text-lg: 1.07rem;
-    --text-xl: 1.375rem;
-    --text-2xl: 1.75rem;
+--text-xs: 0.75rem;    /* 12px */
+--text-sm: 0.875rem;   /* 14px */
+--text-base: 1rem;     /* 16px */
+--text-lg: 1.125rem;   /* 18px */
+--text-xl: 1.25rem;    /* 20px */
+--text-2xl: 1.5rem;    /* 24px */
     --weight-mid: 400;
     --weight-bold: 600;
 

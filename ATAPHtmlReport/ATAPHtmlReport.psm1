@@ -498,6 +498,7 @@ function Get-ATAPHtmlReport {
 			BODY_CLASS      = $bodyClass
 			RISK_SCORE      = [bool]$RiskScore
 			TITLE           = $Title
+			REPORT_HASH 	= [string]$hashtable_sha256[$Title]
 			SOLUTIONS_LINK  = $Settings.SolutionsLink
 			GENERATED_ON    = (Get-Date).ToString('yyyy-MM-dd HH:mm')
 			AUDITOR_VERSION = $AuditorVersion
