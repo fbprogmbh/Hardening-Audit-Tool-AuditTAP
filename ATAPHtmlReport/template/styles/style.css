@@ -760,6 +760,29 @@ h3 {
     border-radius: var(--radius-sm);
 }
 
+.info-click svg {
+    flex-shrink: 0;
+}
+
+.info-click{
+          display: inline-flex;
+              width: fit-content;
+    align-items: center;
+    gap: 8px;
+   
+    white-space: nowrap;
+    color: var(--c-muted);
+    font-size: var(--text-xs);
+    overflow-wrap: anywhere;
+    border: 1px solid var(--border-light);
+    padding: 8px;
+  
+
+    margin-top: 32px;
+    border-top: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+}
+
 .hashes-section{
     border-top:1px solid var(--border-light);
     margin-top:8px;
@@ -809,6 +832,8 @@ h3 {
     border-top: 1px solid var(--border-light);
     padding: 8px;
     background-color: var(--bg-alternate);
+     margin-top: auto;
+       border-radius: 0 0 var(--radius-sm) var(--radius-sm);
 }
 
 .benchmark-sources p {
@@ -831,8 +856,9 @@ h3 {
 }
 
 .benchmark-source-container {
+    display: flex;
+    flex-direction: column;
     border: 1px solid var(--border-light);
-
     border-radius: var(--radius-sm);
     background-color: var(--bg-tile);
     margin-top: 8px;
@@ -989,7 +1015,7 @@ h3 {
     height: 100%;
     min-width: 1px;
     transition: width 0.25s ease;
-    background: linear-gradient(-90deg,
+    background: linear-gradient(90deg,
             rgba(255, 255, 255, 1) 0px,
             rgba(255, 255, 255, 0.4) 2px,
 
