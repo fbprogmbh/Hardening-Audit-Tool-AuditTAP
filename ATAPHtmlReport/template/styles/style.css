@@ -762,13 +762,20 @@ h3 {
 
 .info-click svg {
     flex-shrink: 0;
+    height:100%;
+    background-color: var(--bg-alternate);
+    width:32px;
+    padding:8px;
+    border-right: 1px solid var(--border-light);
 }
-
+.info-click span{
+    margin:8px;
+}
 .info-click{
           display: inline-flex;
               width: fit-content;
     align-items: center;
-    gap: 8px;
+    gap: 0px;
    margin-left: auto;
    margin-right:auto;
     white-space: nowrap;
@@ -776,8 +783,8 @@ h3 {
     font-size: var(--text-xs);
     overflow-wrap: anywhere;
     border: 1px solid var(--border-light);
-    padding: 8px;
-  
+
+    overflow: hidden;
 
     margin-top: 32px;
     border-top: 1px solid var(--border-light);
@@ -785,9 +792,9 @@ h3 {
 }
 
 .hashes-section{
-    border-top:1px solid var(--border-light);
-    margin-top:8px;
-    padding-top:24px;
+
+
+    padding-top:8px;
 }
 .benchmark-sources {
     display: grid;
@@ -810,7 +817,7 @@ h3 {
     overflow-wrap: anywhere;
     border: 1px solid var(--border-light);
     padding: 8px;
-    background-color: var(--bg-alternate);
+    background-color: var(--bg-);
     width: 100%;
     border-top: 0px;
     text-align: center;
@@ -819,7 +826,7 @@ h3 {
     border: 1px solid var(--border-light);
     padding:8px;
     border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-    background-color: var(--bg-tile);
+    background-color: var(--bg-alternate);
     margin-top: 8px;
      text-align: center;
 }
@@ -832,7 +839,7 @@ h3 {
     overflow-wrap: anywhere;
     border-top: 1px solid var(--border-light);
     padding: 8px;
-    background-color: var(--bg-alternate);
+    background-color: var(--bg-tile);
      margin-top: auto;
        border-radius: 0 0 var(--radius-sm) var(--radius-sm);
 }
@@ -851,6 +858,7 @@ h3 {
 
 .benchmark-sources-name {
     color: var(--c-text);
+     background-color: var(--bg-alternate);
     font-weight: var(--weight-mid);
     margin: 8px !important;
     display: block;
@@ -861,7 +869,7 @@ h3 {
     flex-direction: column;
     border: 1px solid var(--border-light);
     border-radius: var(--radius-sm);
-    background-color: var(--bg-tile);
+    background-color: var(--bg-alternate);
     margin-top: 8px;
 }
 
