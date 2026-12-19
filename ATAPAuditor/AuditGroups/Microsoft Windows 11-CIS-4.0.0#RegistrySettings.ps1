@@ -482,9 +482,9 @@ $windefrunning = CheckWindefRunning
                 -Name "MaxDevicePasswordFailedAttempts" `
             | Select-Object -ExpandProperty "MaxDevicePasswordFailedAttempts"
 
-            if (($regValue -gt 10 -or $regValue -le 3)) {
+            if (($regValue -gt 10 -or $regValue -le 0)) {
                 return @{
-                    Message = "Registry value is '$regValue'. Expected: x <= 10 and x > 3"
+                    Message = "Registry value is '$regValue'. Expected: x <= 10 and x > 0"
                     Status  = "False"
                 }
             }

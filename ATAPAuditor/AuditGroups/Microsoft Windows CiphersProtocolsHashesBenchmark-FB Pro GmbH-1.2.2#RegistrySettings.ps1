@@ -714,7 +714,7 @@ $listOfInsecureCipherSuites = getListOfInsecureCipherSuites
             }
         }
         catch [System.Management.Automation.PSArgumentException] {
-            if ($OS -match "Server 2022" -or $OS -match "Windows 11") {
+            if ($OS -match "Server 2022" -or $OS -match "Server 2025" -or $OS -match "Windows 11") {
                 return @{
                     Message = "Compliant"
                     Status  = "True"
@@ -726,7 +726,7 @@ $listOfInsecureCipherSuites = getListOfInsecureCipherSuites
             }
         }
         catch [System.Management.Automation.ItemNotFoundException] {
-            if ($OS -match "Server 2022" -or $OS -match "Windows 11") {
+            if ($OS -match "Server 2022" -or $OS -match "Server 2025" -or $OS -match "Windows 11") {
                 return @{
                     Message = "Compliant"
                     Status  = "True"
@@ -786,7 +786,7 @@ $listOfInsecureCipherSuites = getListOfInsecureCipherSuites
     Test = {
         try {
             $OS = (Get-CimInstance Win32_OperatingSystem).Caption
-            if ($OS -notmatch "Server 2022" -and $OS -notmatch "Windows 11") {
+            if ($OS -notmatch "Server 2022" -and $OS -notmatch "Server 2025" -and $OS -notmatch "Windows 11") {
                 return @{
                     Message = "OS currently not supported. For more information check out this link:  <a href='https://learn.microsoft.com/en-us/windows/win32/secauthn/protocols-in-tls-ssl--schannel-ssp-#tls-protocol-version-support'>TLS protocol version support</a>"
                     Status  = "None"
@@ -819,7 +819,7 @@ $listOfInsecureCipherSuites = getListOfInsecureCipherSuites
             }
         }
         catch [System.Management.Automation.ItemNotFoundException] {
-            if ($OS -match "Server 2022" -or $OS -match "Windows 11") {
+            if ($OS -match "Server 2022" -or $OS -match "Server 2025" -or $OS -match "Windows 11") {
                 return @{
                     Message = "Compliant"
                     Status  = "True"
@@ -843,7 +843,7 @@ $listOfInsecureCipherSuites = getListOfInsecureCipherSuites
     Test = {
         try {
             $OS = (Get-CimInstance Win32_OperatingSystem).Caption
-            if ($OS -notmatch "Server 2022" -and $OS -notmatch "Windows 11") {
+            if ($OS -notmatch "Server 2022" -and $OS -notmatch "Server 2025" -and $OS -notmatch "Windows 11") {
                 return @{
                     Message = "OS currently not supported. For more information check out this link:  <a href='https://learn.microsoft.com/en-us/windows/win32/secauthn/protocols-in-tls-ssl--schannel-ssp-#tls-protocol-version-support'>TLS protocol version support</a>"
                     Status  = "None"
@@ -876,7 +876,7 @@ $listOfInsecureCipherSuites = getListOfInsecureCipherSuites
             }
         }
         catch [System.Management.Automation.ItemNotFoundException] {
-            if ($OS -match "Server 2022" -or $OS -match "Windows 11") {
+            if ($OS -match "Server 2022" -or $OS -match "Server 2025" -or $OS -match "Windows 11") {
                 return @{
                     Message = "Compliant"
                     Status  = "True"
@@ -900,7 +900,7 @@ $listOfInsecureCipherSuites = getListOfInsecureCipherSuites
     Test = {
         try {
             $OS = (Get-CimInstance Win32_OperatingSystem).Caption
-            if ($OS -notmatch "Server 2022" -and $OS -notmatch "Windows 11") {
+            if ($OS -notmatch "Server 2022" -and $OS -notmatch "Server 2025" -and $OS -notmatch "Windows 11") {
                 return @{
                     Message = "OS currently not supported. For more information check out this link:  <a href='https://learn.microsoft.com/en-us/windows/win32/secauthn/protocols-in-tls-ssl--schannel-ssp-#tls-protocol-version-support'>TLS protocol version support</a>"
                     Status  = "None"
@@ -1457,7 +1457,7 @@ $listOfInsecureCipherSuites = getListOfInsecureCipherSuites
             }
     
             #check if insecure or weak cipher is inside value
-            $regValues = $regValue.Split(',')
+            $regValues = $regValue.Functions.Split(',')
             $regValues = $regValues -replace ' ', ''
             $weakRulesFound = @()
             $insecureRulesFound = @()
@@ -1503,7 +1503,7 @@ $listOfInsecureCipherSuites = getListOfInsecureCipherSuites
                 }
             }
         }
-        catch {
+        catch [System.Management.Automation.PSArgumentException], [System.Management.Automation.ItemNotFoundException] {
             $regValue = Get-ItemProperty -ErrorAction Stop `
                 -Path "Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Cryptography\Configuration\Local\SSL\00010002" `
                 -Name "Functions"
@@ -1519,7 +1519,7 @@ $listOfInsecureCipherSuites = getListOfInsecureCipherSuites
             }
     
             #check if insecure or weak cipher is inside value
-            $regValues = $regValue -replace ' ', ''
+            $regValues = $regValue.Functions -replace ' ', ''
             $weakRulesFound = @()
             $insecureRulesFound = @()
             foreach ($element in $regValues) {

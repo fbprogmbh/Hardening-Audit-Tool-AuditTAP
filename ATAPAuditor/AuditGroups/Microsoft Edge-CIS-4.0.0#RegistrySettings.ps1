@@ -620,7 +620,15 @@
                 -Name "ExtensionSettings" `
             | Select-Object -ExpandProperty "ExtensionSettings"
 
-            if ($regValue -ne "{ `"*`": {`"installation_mode`": `"blocked`" }}") {
+            # compare the parsed JSON, so that formatting (whitespace) does not matter
+            $expectedJson = "{ `"*`": {`"installation_mode`": `"blocked`" }}" | ConvertFrom-Json | ConvertTo-Json -Compress -Depth 10
+            try {
+                $currentJson = $regValue | ConvertFrom-Json | ConvertTo-Json -Compress -Depth 10
+            }
+            catch {
+                $currentJson = $regValue
+            }
+            if ($currentJson -ne $expectedJson) {
                 return @{
                     Message = "Registry value is '$regValue'. Expected: { `"*`": {`"installation_mode`": `"blocked`" } }"
                     Status  = "False"

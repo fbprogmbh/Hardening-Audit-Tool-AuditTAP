@@ -7289,9 +7289,10 @@ $windefrunning = CheckWindefRunning
                 -Name "\\*\SYSVOL" `
             | Select-Object -ExpandProperty "\\*\SYSVOL"
         
-            if ($regValue -ne "RequireMutualAuthentication=1,RequireIntegrity=1") {
+            $array = $regValue.Split(',') | ForEach-Object { $_.Trim() }
+            if (($array -notcontains "RequireMutualAuthentication=1") -or ($array -notcontains "RequireIntegrity=1")) {
                 return @{
-                    Message = "Registry value is '$regValue'. Compliant value: 'RequireMutualAuthentication=1'"
+                    Message = "Registry value is '$regValue'. Compliant value: 'RequireMutualAuthentication=1, RequireIntegrity=1'"
                     Status  = "False"
                 }
             }
@@ -7325,9 +7326,10 @@ $windefrunning = CheckWindefRunning
                 -Name "\\*\NETLOGON" `
             | Select-Object -ExpandProperty "\\*\NETLOGON"
         
-            if ($regValue -ne "RequireMutualAuthentication=1,RequireIntegrity=1") {
+            $array = $regValue.Split(',') | ForEach-Object { $_.Trim() }
+            if (($array -notcontains "RequireMutualAuthentication=1") -or ($array -notcontains "RequireIntegrity=1")) {
                 return @{
-                    Message = "Registry value is '$regValue'. Compliant value: 'RequireMutualAuthentication=1'"
+                    Message = "Registry value is '$regValue'. Compliant value: 'RequireMutualAuthentication=1, RequireIntegrity=1'"
                     Status  = "False"
                 }
             }

@@ -302,9 +302,9 @@ $windefrunning = CheckWindefRunning
                 -Name "MaxDevicePasswordFailedAttempts" `
             | Select-Object -ExpandProperty "MaxDevicePasswordFailedAttempts"
 
-            if ($regValue -gt 10 -or $regValue -le 3) {
+            if ($regValue -gt 10 -or $regValue -le 0) {
                 return @{
-                    Message = "Registry value is '$regValue'. Expected: x <= 10 and x > 3"
+                    Message = "Registry value is '$regValue'. Expected: x <= 10 and x > 0"
                     Status  = "False"
                 }
             }
@@ -5423,7 +5423,7 @@ $windefrunning = CheckWindefRunning
             $array = $regValue.Split(',') | ForEach-Object { $_.Trim() }
 
             $missingElements = @()
-            $elementsToCheck = @("RequireMutualAuthentication=1", "RequireIntegrity=1")
+            $elementsToCheck = @("RequireMutualAuthentication=1", "RequireIntegrity=1", "RequirePrivacy=1")
             foreach ($element in $elementsToCheck) {
                 if ($array -notcontains $element) {
                     $missingElements += $element
@@ -5475,7 +5475,7 @@ $windefrunning = CheckWindefRunning
             $array = $regValue.Split(',') | ForEach-Object { $_.Trim() }
 
             $missingElements = @()
-            $elementsToCheck = @("RequireMutualAuthentication=1", "RequireIntegrity=1")
+            $elementsToCheck = @("RequireMutualAuthentication=1", "RequireIntegrity=1", "RequirePrivacy=1")
             foreach ($element in $elementsToCheck) {
                 if ($array -notcontains $element) {
                     $missingElements += $element
