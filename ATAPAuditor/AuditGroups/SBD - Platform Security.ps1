@@ -474,8 +474,10 @@ $RootPath = Split-Path $RootPath -Parent
 
 		$system = $systemSKU -replace "\d\s*", ""
 		$system = $system -replace "Microsoft ", ""
-		if($supportedSKUs.Contains($system)){
-			if ((Get-CimInstance -ClassName Win32_DeviceGuard -Namespace root\Microsoft\Windows\DeviceGuard).SecurityServicesRunning -contains 1) {
+		$deviceGuard = Get-CimInstance -ClassName Win32_DeviceGuard -Namespace root\Microsoft\Windows\DeviceGuard
+		# a running Credential Guard is compliant regardless of the SKU, e.g. "Windows Server Standard", "Windows Enterprise LTSC"
+		if(($deviceGuard.SecurityServicesRunning -contains 1) -or ($supportedSKUs | Where-Object { $system -like "$($_)*" })){
+			if ($deviceGuard.SecurityServicesRunning -contains 1) {
 				return @{
 					Message = "Compliant"
 					Status = "True"
@@ -489,7 +491,7 @@ $RootPath = Split-Path $RootPath -Parent
 			}
 		}
 		else{
-			if ((Get-CimInstance -ClassName Win32_DeviceGuard -Namespace root\Microsoft\Windows\DeviceGuard).SecurityServicesConfigured -contains 1) {
+			if ($deviceGuard.SecurityServicesConfigured -contains 1) {
 				return @{
 					Message = "Credential Guard is configured but not running, due to incompatibility with $($systemSKU) <br/>See Microsoft documentation for further information: <a href='https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/#windows-edition-and-licensing-requirements' target='_blank'>Here</a>"
 					Status = "False"
@@ -516,6 +518,7 @@ $RootPath = Split-Path $RootPath -Parent
 			}
 		}
 		$serviceRunningIDs = (Get-CimInstance -ClassName Win32_DeviceGuard -Namespace root\Microsoft\Windows\DeviceGuard).SecurityServicesRunning
+		$message = ""
 		if ($serviceRunningIDs -contains 0) {
 			return @{
 				Message = "No Device Guard security services are running."
@@ -561,6 +564,12 @@ $RootPath = Split-Path $RootPath -Parent
 			}
 			$message += "Hypervisor-Enforced Paging Translation"
 		} 
+		if ([string]::IsNullOrEmpty($message)) {
+			return @{
+				Message = "No Device Guard security services are running."
+				Status = "False"
+			}
+		}
 		return @{
 			Message = "$message are running on Device Guard as services."
 			Status = "True"
