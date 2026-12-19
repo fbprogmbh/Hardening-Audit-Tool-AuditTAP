@@ -14,7 +14,7 @@ else {
 }
 
 #starts generating the HTML report
-Save-ATAPHtmlReport $report_name -Path $report_directory -MITRE
+Save-ATAPHtmlReport $report_name -Path $report_directory
 
 #enters the report_directory and searchs for the newest report of the kind set above
 Set-Location $report_directory

@@ -2,7 +2,7 @@
     SoftwareInformation = [SoftwareInformation]@{
         Hostname = hostname
         OperatingSystem = (Get-Content /etc/os-release | Select-String -Pattern '^PRETTY_NAME=\"(.*)\"$').Matches.Groups[1].Value
-        BuildNumber = 'Version {0} (Build {1}.{2})' -f $v.DisplayVersion, $v.CurrentBuildNumber, $v.UBR
+        BuildNumber = 'Version ' + ((Get-Content /etc/os-release) -match '^VERSION_ID=' -replace '^VERSION_ID=|["'']', '')
         InstallationLanguage = (($(locale) | Where-Object { $_ -match "LANG=" }) -split '=')[1]
         SystemUptime = uptime -p
         OSArchitecture = lscpu | awk '/Architecture/ {print $2}'
