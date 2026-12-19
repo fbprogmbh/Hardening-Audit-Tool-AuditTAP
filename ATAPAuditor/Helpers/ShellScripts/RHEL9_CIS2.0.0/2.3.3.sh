@@ -7,9 +7,9 @@ if [[ ! -f "$config_file" || ! -r "$config_file" ]]; then
 	exit 1
 fi
 
-regex_pattern="^\s*OPTIONS=\s*([^#\n\r]+\s+)?-u\s+root\b"
+regex_pattern='^\s*OPTIONS="?\s*([^#\n\r]+\s+)?-u\s+root\b'
 value="-u\s+root\b"
-if grep -Eq "$regex_pattern" "$config_file"; then
+if grep -Pq "$regex_pattern" "$config_file"; then
 	echo " \"$value\" in $config_file is found"
 	exit 1
 else

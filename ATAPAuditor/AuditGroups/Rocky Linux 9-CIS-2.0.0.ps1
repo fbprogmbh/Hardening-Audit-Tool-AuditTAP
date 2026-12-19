@@ -23,7 +23,7 @@ $retNonCompliantManualReviewRequired = @{
     Status  = $rcNone
 }
 
-$IPv6Status_script = grep -Pqs '^\h*0\b' /sys/module/ipv6/parameters/disable && echo "IPv6 is enabled" || echo "IPv6 is not enabled"
+$IPv6Status_script = 'grep -Pqs ''^\h*0\b'' /sys/module/ipv6/parameters/disable && echo "IPv6 is enabled" || echo "IPv6 is not enabled"'
 $IPv6Status = bash -c $IPv6Status_script
 if ($IPv6Status -match "is enabled") {
     $IPv6Status = "enabled"
@@ -650,8 +650,8 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Id   = "1.3.1.7"
     Task = "Ensure the MCS Translation Service (mcstrans) is not installed"
     Test = {
-        $result = grep -E -i "(\\\v|\\\r|\\\m|\\\s|$(grep '^ID=' /etc/os-release | cut -d= -f2 | sed -e 's/"//g'))" /etc/motd
-        if ($result -eq $null) {
+        rpm -q mcstrans 2>&1 >/dev/null
+        if (! $?) {
             return $retCompliant
         }
         else {
@@ -1058,8 +1058,8 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Id   = "2.1.2"
     Task = "Ensure chrony is configured"
     Test = {
-        $test = grep -E "^(server|pool)" /etc/chrony.conf | grep OPTIONS\s*-u\s*chrony
-        if ($test -match "OPTIONS") {
+        $test = grep -Ehs '^\s*(server|pool)\s+\S+' /etc/chrony.conf /etc/chrony.d/*.conf
+        if ($test -ne $null) {
             return $retCompliant
         }
         else {
@@ -1073,14 +1073,14 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Id   = "2.1.3"
     Task = "Ensure dhcp server services are not in use"
     Test = {
-        rpm -q isc-dhcp-server 2>&1 >/dev/null
+        rpm -q dhcp-server 2>&1 >/dev/null
         if (! $?) {
             return $retCompliant
         }
         else {
-            $test2 = systemctl is-enabled 2>/dev/null isc-dhcp-server.service
+            $test2 = systemctl is-enabled 2>/dev/null dhcpd.service
             if (! $?) {
-                $test2 = systemctl is-enabled 2>/dev/null isc-dhcp-server6.service
+                $test2 = systemctl is-enabled 2>/dev/null dhcpd6.service
                 if (! $?) {
                     return $retCompliant
                 }
@@ -1094,12 +1094,12 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Id   = "2.1.4"
     Task = "Ensure dns server services are not in use"
     Test = {
-        rpm -q bind9 2>&1 >/dev/null
+        rpm -q bind 2>&1 >/dev/null
         if (! $?) {
             return $retCompliant
         }
         else {
-            $test2 = systemctl is-enabled 2>/dev/null bind9.service
+            $test2 = systemctl is-enabled 2>/dev/null named.service
             if (! $?) {
                 return $retCompliant
             }
@@ -1149,11 +1149,11 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Id   = "2.1.8"
     Task = "Ensure message access server services are not in use"
     Test = {
-        rpm -q dovecot-imapd 2>&1 >/dev/null
+        rpm -q dovecot 2>&1 >/dev/null
         if ($?) {
             return $retNonCompliant
         }
-        rpm -q dovecot-pop3d 2>&1 >/dev/null
+        rpm -q cyrus-imapd 2>&1 >/dev/null
         if ($?) {
             return $retNonCompliant
         }
@@ -1172,12 +1172,12 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Id   = "2.1.9"
     Task = "Ensure network file system services are not in use"
     Test = {
-        rpm -q nfs-kernel-server 2>&1 >/dev/null
+        rpm -q nfs-utils 2>&1 >/dev/null
         if (! $?) {
             return $retCompliant
         }
         else {
-            $test2 = systemctl is-enabled 2>/dev/null nfs-kernel.service
+            $test2 = systemctl is-enabled 2>/dev/null nfs-server.service
             if (! $?) {
                 return $retCompliant
             }
@@ -1260,10 +1260,10 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
 }
 
 [AuditTest] @{
-    Id   = "2.1.15"
+    Id   = "2.1.14"
     Task = "Ensure snmp services are not in use"
     Test = {
-        rpm -q snmpd 2>&1 >/dev/null
+        rpm -q net-snmp 2>&1 >/dev/null
         if (! $?) {
             return $retCompliant
         }
@@ -1282,14 +1282,17 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Id   = "2.1.16"
     Task = "Ensure tftp server services are not in use"
     Test = {
-        rpm -q tftpd-hpa 2>&1 >/dev/null
+        rpm -q tftp-server 2>&1 >/dev/null
         if (! $?) {
             return $retCompliant
         }
         else {
-            $test2 = systemctl is-enabled 2>/dev/null tftpd-hpa.service
+            $test2 = systemctl is-enabled 2>/dev/null tftp.service
             if (! $?) {
-                return $retCompliant
+                $test3 = systemctl is-enabled 2>/dev/null tftp.socket
+                if (! $?) {
+                    return $retCompliant
+                }
             }
         }
         return $retNonCompliant
@@ -1318,16 +1321,16 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Id   = "2.1.18"
     Task = "Ensure web server services are not in use"
     Test = {
-        rpm -q apache2 2>&1 >/dev/null
+        rpm -q httpd 2>&1 >/dev/null
         if ($?) {
             return $retNonCompliant
         }
-        rpm -q ginx 2>&1 >/dev/null
+        rpm -q nginx 2>&1 >/dev/null
         if ($?) {
             return $retNonCompliant
         }
         else {
-            $services = 'apache2.service', 'apache2.socket', 'nginx.service', 'nginx.socket'
+            $services = 'httpd.service', 'httpd.socket', 'nginx.service', 'nginx.socket'
             $test3 = "disabled"
             foreach ($service in $services) {
                 $test4 = systemctl is-enabled $service 2>/dev/null
@@ -1365,7 +1368,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Id   = "2.1.20"
     Task = "Ensure X window server services are not in use"
     Test = {
-        rpm -q xserver-commen 2>&1 >/dev/null
+        rpm -q xorg-x11-server-common 2>&1 >/dev/null
         if (! $?) {
             return $retCompliant
         }
@@ -1490,12 +1493,12 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Id   = "2.4.1.1"
     Task = "Ensure cron daemon is enabled and active"
     Test = {
-        $test1 = systemctl is-enabled cron
-        $test2 = systemctl status cron | grep 'Active: active (running) '
+        $test1 = systemctl is-enabled crond
+        $test2 = systemctl status crond | grep 'Active: active (running) '
         if ($test1 -eq "enabled" -and $test2 -match "running") {
             return $retCompliant
         }
-        return $retCompliant
+        return $retNonCompliant
     }
 }
 
@@ -1872,7 +1875,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Task = "Ensure nftables is installed"
     Test = {
         rpm -q nftables 2>&1 >/dev/null
-        if ($result -match "nftables-") {
+        if ($?) {
             return $retCompliant
         }
         else {
@@ -2118,7 +2121,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
             ! stat -Lc "%a" /etc/cron.allow | grep -Eq "[0,2,4,6]00" && echo "Fail: cron.allow mode too permissive"
             ! stat -Lc "%u:%g" /etc/cron.allow | grep -Eq "^0:0$" && echo "Fail: cron.allow owner and/or group not root"
         fi
-        if [ ! -e /etc/cron.deny ] && [ -e /etc/cron.allow ] && stat -Lc "%a" /etc/cron.allow | grep -Eq "[0,2,4,6]00" \ && stat -Lc "%u:%g" /etc/cron.allow | grep -Eq "^0:0$"; then
+        if [ ! -e /etc/cron.deny ] && [ -e /etc/cron.allow ] && stat -Lc "%a" /etc/cron.allow | grep -Eq "[0,2,4,6]00" && stat -Lc "%u:%g" /etc/cron.allow | grep -Eq "^0:0$"; then
             echo "Pass"
         fi
     else
@@ -2397,10 +2400,9 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Id   = "5.2.5"
     Task = "Ensure SSH LogLevel is appropriate"
     Test = {
-        $test1 = /usr/sbin/sshd -T -C user=root -C host="$(hostname)" -C addr="$(grep $(hostname) /etc/hosts | awk '{print $1}')" | grep -Pi '^\h*(allow|deny)(users|groups)\h+\H+(\h+.*)?$'
-        $test2 = grep -Pi '^\h*(allow|deny)(users|groups)\h+\H+(\h+.*)?$' /etc/ssh/sshd_config
-        if (($test1 -match "allowusers " -or $test1 -match "allowgroups " -or $test1 -match "denyusers " -or $test1 -match "denygroups ") -and
-            ($test2 -match "allowusers " -or $test2 -match "allowgroups " -or $test2 -match "denyusers " -or $test2 -match "denygroups ")) {
+        $test1 = /usr/sbin/sshd -T -C user=root -C host="$(hostname)" -C addr="$(grep $(hostname) /etc/hosts | awk '{print $1}')" | grep loglevel
+        $test2 = grep -Pi '^\h*loglevel\h+' /etc/ssh/sshd_config | grep -Pvi '^\h*loglevel\h+(VERBOSE|INFO)\b'
+        if ($test1 -match "^loglevel (VERBOSE|INFO)$" -and $test2 -eq $null) {
             return $retCompliant
         }
         else {
@@ -2444,11 +2446,11 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Id   = "5.3.1.1"
     Task = "Ensure latest version of pam is installed"
     Test = {
-        rpm -q libpam-runtime 2>&1 >/dev/null
+        rpm -q pam 2>&1 >/dev/null
         if ($?) {
-            return $retNonCompliant
+            return $retCompliant
         }
-        return $retCompliant
+        return $retNonCompliant
     }
 } 
 
@@ -2677,7 +2679,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Id   = "5.3.3.3.3"
     Task = "Ensure pam_pwhistory includes use_authtok"
     Test = {
-        $script = $commonPath + "5.3.3.3.3.sh"
+        $script = $scriptPath + "5.3.3.3.3.sh"
         bash $script
         if ($?) {
             return $retCompliant
@@ -2692,7 +2694,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Id   = "5.3.3.4.1"
     Task = "Ensure pam_unix does not include nullok"
     Test = {
-        $script = $commonPath + "5.3.3.4.1.sh"
+        $script = $scriptPath + "5.3.3.4.1.sh"
         bash $script
         if ($?) {
             return $retCompliant
@@ -2735,7 +2737,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Id   = "5.3.3.4.4"
     Task = "Ensure pam_unix includes use_authtok"
     Test = {
-        $script = $commonPath + "5.3.3.4.4.sh"
+        $script = $scriptPath + "5.3.3.4.4.sh"
         bash $script
         if ($?) {
             return $retCompliant
@@ -3022,17 +3024,12 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Id   = "6.2.1.1"
     Task = "Ensure journald service is enabled and active"
     Test = {
-        $test1 = systemctl is-enabled rsyslog
-        if ($test1 -match "enabled") {
-            return @{
-                Message = "Compliant"
-                Status  = "True"
-            }
+        $test1 = systemctl is-enabled systemd-journald.service
+        $test2 = systemctl is-active systemd-journald.service
+        if ($test1 -eq "static" -and $test2 -eq "active") {
+            return $retCompliant
         }
-        return @{
-            Message = "Not-Compliant"
-            Status  = "False"
-        }
+        return $retNonCompliant
     }
 }
 
@@ -3075,10 +3072,10 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Test = {
         $test1 = systemctl is-enabled systemd-journal-upload.service
         $test2 = systemctl is-active systemd-journal-upload.service
-        if ($test1 -eq "enabled" -and $test2 -match "active") {
+        if ($test1 -eq "enabled" -and $test2 -eq "active") {
             return $retCompliant
         }
-        return $retCompliant
+        return $retNonCompliant
     }
 }
 
@@ -3158,7 +3155,8 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Id   = "6.2.3.3"
     Task = "Ensure journald is configured to send logs to rsyslog"
     Test = {
-        rpm -q systemd-journal-remote 2>&1 >/dev/null
+        $script = $scriptPath + "6.2.3.3.sh"
+        bash $script
         if ($?) {
             return $retCompliant
         }
@@ -3226,15 +3224,15 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Id   = "6.3.1.1"
     Task = "Ensure auditd packages are installed"
     Test = {
-        rpm -q auditd 2>&1 >/dev/null
+        rpm -q audit 2>&1 >/dev/null
         if (! $?) {
             return $retNonCompliant
         }
-        rpm -q audispd-plugins 2>&1 >/dev/null
+        rpm -q audit-libs 2>&1 >/dev/null
         if (! $?) {
             return $retNonCompliant
         }
-        return $retNonCompliant
+        return $retCompliant
     }
 }
 
@@ -3791,7 +3789,7 @@ $commonPath = $parentPath + "/Helpers/ShellScripts/common/"
     Id   = "7.1.1"
     Task = "Ensure permissions on /etc/passwd are configured"
     Test = {
-        $test1 = stat -Lc "%n %a %u/%U %g/%G" /etc/passwd-
+        $test1 = stat -Lc "%n %a %u/%U %g/%G" /etc/passwd
         if ($test1 -match "644 0/root 0/root") {
             return $retCompliant
         }

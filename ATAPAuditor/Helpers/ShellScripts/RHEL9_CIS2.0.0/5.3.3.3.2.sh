@@ -2,7 +2,7 @@
 
 pw_file="/etc/security/pwhistory.conf"
 
-value="enfore_for_root"
+value="enforce_for_root"
 
 regex_pattern="^\s*#*\s*${value}\s*"
 
