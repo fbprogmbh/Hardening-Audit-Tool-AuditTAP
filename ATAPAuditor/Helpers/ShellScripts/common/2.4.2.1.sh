@@ -17,8 +17,8 @@ check_file() {
 	local owner=$(stat -c "%U" "$file")
 	local group=$(stat -c "%G" "$file")
 
-	# Check if the file permissions are 0640 or more restrictive
-	if [ "$permissions" -gt 640 ]; then
+	# Check if the file permissions are 0640 or more restrictive (no permission bits outside of 0640 set)
+	if [ $((8#$permissions & ~8#640)) -ne 0 ]; then
 		echo "File $file permissions are not 0640 or more restrictive."
 		return 1
 	fi
@@ -31,6 +31,18 @@ check_file() {
 
 	return 0
 }
+
+# Nothing to restrict if at is not installed
+if ! command -v at &>/dev/null; then
+	echo "at is not installed."
+	exit 0
+fi
+
+# /etc/at.allow has to exist, /etc/at.deny is optional
+if [ ! -e "/etc/at.allow" ]; then
+	echo "File /etc/at.allow does not exist."
+	exit 1
+fi
 
 # Check each file
 for file in "${FILES[@]}"; do

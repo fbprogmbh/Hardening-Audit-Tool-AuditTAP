@@ -15,10 +15,15 @@ while read -r path; do
 	ignored_paths+=("$path/*")
 done < <(findmnt -Dkerno fstype,target | awk '$1 ~ /^(nfs|proc|smb|vfat)$/ {print $2}')
 
-world_writable_files=$(find / \( ! -path "${ignored_paths[0]}" $(printf " -a ! -path %s" "${ignored_paths[@]:1}") \) \
-	-type f -perm -0002 2>/dev/null)
+# build the exclusion expression as an array, so the patterns are passed to find unexpanded
+excluded_paths=()
+for path in "${ignored_paths[@]}"; do
+	excluded_paths+=(! -path "$path")
+done
 
-world_writable_dirs=$(find / -type d -perm -0002 ! -perm -$smask $(printf " -a ! -path '%s' " "${ignored_paths[@]}") 2>/dev/null)
+world_writable_files=$(find / \( "${excluded_paths[@]}" \) -type f -perm -0002 2>/dev/null)
+
+world_writable_dirs=$(find / \( "${excluded_paths[@]}" \) -type d -perm -0002 ! -perm -$smask 2>/dev/null)
 
 if [ -n "$world_writable_files" ]; then
 	exit 1

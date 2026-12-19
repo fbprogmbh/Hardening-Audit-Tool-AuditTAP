@@ -19,5 +19,6 @@ for ((i = 0; i < len; i++)); do
 		echo "Kernel parameter $param is set correctly to $value."
 	else
 		echo "Kernel parameter $param is not set to $value (current value: $current_value)."
+		exit 1
 	fi
 done
