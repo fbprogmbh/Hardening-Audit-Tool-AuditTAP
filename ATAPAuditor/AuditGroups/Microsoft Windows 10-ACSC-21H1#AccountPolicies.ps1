@@ -13,7 +13,8 @@
         }
         $setPolicy = [long]$setPolicy
         
-        if (($setPolicy -ne 0)) {
+        #Setting 0 (until an administrator unlocks) in GroupPolicy translates to -1 in AuditPolicy
+        if (($setPolicy -ne 0) -and ($setPolicy -ne -1)) {
             return @{
                 Message = "'LockoutDuration' currently set to: $setPolicy. Expected: x == 0"
                 Status = "False"

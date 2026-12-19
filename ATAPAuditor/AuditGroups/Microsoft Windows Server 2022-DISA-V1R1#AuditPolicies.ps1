@@ -820,12 +820,12 @@ function Get-AuditPolicySubcategoryGUID {
     Id = "V-254319 + V-254320"
     Task = "Windows Server 2022 must be configured to audit Policy Change - Audit Policy Change successes. Windows Server 2022 must be configured to audit Policy Change - Audit Policy Change failures."
     Test = {
-        # Get the audit policy for the subcategory Audit Audit Policy Change
-        $subCategoryGUID = Get-AuditPolicySubcategoryGUID -Subcategory "Audit Audit Policy Change"
+        # Get the audit policy for the subcategory Audit Policy Change
+        $subCategoryGUID = Get-AuditPolicySubcategoryGUID -Subcategory "Audit Policy Change"
         
         if ([string]::IsNullOrEmpty($subCategoryGUID)) {
             return @{
-                Message = "Cannot get Subcategory 'Audit Audit Policy Change'"
+                Message = "Cannot get Subcategory 'Audit Policy Change'"
                 Status = "None"
             }
         }

@@ -57,7 +57,7 @@
 					AuditInfos = Test-AuditGroup "Microsoft Windows Server 2022-Microsoft-FINAL#AuditPolicies"
 				}
 				[ReportSection] @{
-					Title = "Advanced Audit Policy Configuration"
+					Title = "Security Options"
 					AuditInfos = Test-AuditGroup "Microsoft Windows Server 2022-Microsoft-FINAL#SecurityOptions"
 				}
 			)
@@ -79,7 +79,7 @@
 					AuditInfos = Test-AuditGroup "Microsoft Windows Server 2022-DISA-V1R1#AuditPolicies"
 				}
 				[ReportSection] @{
-					Title = "Advanced Audit Policy Configuration"
+					Title = "Security Options"
 					AuditInfos = Test-AuditGroup "Microsoft Windows Server 2022-DISA-V1R1#SecurityOptions"
 				}
 			)

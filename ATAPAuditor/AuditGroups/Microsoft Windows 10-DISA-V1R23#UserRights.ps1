@@ -510,6 +510,9 @@ function ConvertTo-NTAccountUser {
             "Domain Admins"
             "Guests"
         ) | ConvertTo-NTAccountUser | Where-Object { $null -ne $_ }
+        # Domain groups can't be resolved on systems without domain membership, so unresolvable identities are not checked
+        $unresolvedUsers = ($identityAccounts | Where-Object { $_.Account -eq "Orphaned Account" }).Sid
+        $identityAccounts = $identityAccounts | Where-Object { $_.Account -ne "Orphaned Account" }
         
         
         $missingUsers = $identityAccounts.Account | Where-Object { $_ -notin $currentUserRights.Account }
@@ -519,11 +522,20 @@ function ConvertTo-NTAccountUser {
             if ($missingUsers.Count -gt 0) {
                 $messages += "The user 'SeDenyInteractiveLogonRight' setting does not contain the following users: " + ($missingUsers -join ", ")
             }
+            if ($unresolvedUsers.Count -gt 0) {
+                $messages += "Not checked, could not be resolved on this system: " + ($unresolvedUsers -join ", ")
+            }
             $message = $messages -join [System.Environment]::NewLine
         
             return @{
                 Status = "False"
                 Message = $message
+            }
+        }
+        if ($unresolvedUsers.Count -gt 0) {
+            return @{
+                Status = "True"
+                Message = "Compliant. Not checked, could not be resolved on this system: " + ($unresolvedUsers -join ", ")
             }
         }
         
@@ -545,6 +557,9 @@ function ConvertTo-NTAccountUser {
             "Local account"
             "Guests"
         ) | ConvertTo-NTAccountUser | Where-Object { $null -ne $_ }
+        # Domain groups can't be resolved on systems without domain membership, so unresolvable identities are not checked
+        $unresolvedUsers = ($identityAccounts | Where-Object { $_.Account -eq "Orphaned Account" }).Sid
+        $identityAccounts = $identityAccounts | Where-Object { $_.Account -ne "Orphaned Account" }
         
         
         $missingUsers = $identityAccounts.Account | Where-Object { $_ -notin $currentUserRights.Account }
@@ -554,11 +569,20 @@ function ConvertTo-NTAccountUser {
             if ($missingUsers.Count -gt 0) {
                 $messages += "The user 'SeDenyRemoteInteractiveLogonRight' setting does not contain the following users: " + ($missingUsers -join ", ")
             }
+            if ($unresolvedUsers.Count -gt 0) {
+                $messages += "Not checked, could not be resolved on this system: " + ($unresolvedUsers -join ", ")
+            }
             $message = $messages -join [System.Environment]::NewLine
         
             return @{
                 Status = "False"
                 Message = $message
+            }
+        }
+        if ($unresolvedUsers.Count -gt 0) {
+            return @{
+                Status = "True"
+                Message = "Compliant. Not checked, could not be resolved on this system: " + ($unresolvedUsers -join ", ")
             }
         }
         
