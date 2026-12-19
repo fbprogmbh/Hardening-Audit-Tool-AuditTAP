@@ -81,8 +81,7 @@ $CisBenchmarks = @{
 			Id   = "2.7"
 			Task = "Set Search Provider Update Behavior"
 			LockPrefs = @(
-				@{ Name = "app.update.auto"; Value = $true }
-				@{ Name = "app.update.enabled"; Value = $true }
+				@{ Name = "browser.search.update"; Value = $true }
 			)
 		}
 		# @{
@@ -375,7 +374,7 @@ $DisaRequirements = @{
 	FirefoxLockPrefSettings = @(
 		@{
 			Id   = "DTBF030"
-			Task = "Firewall traversal from remote host must be disabled."
+			Task = "Firefox must be configured to allow only TLS."
 			LockPrefs = @(
 				@{ Name  = "security.enable_tls"; Value = $true }
 				@{ Name  = "security.tls.version.min"; Value = 2 }
@@ -516,7 +515,7 @@ function Get-FirefoxMozillaCfgFileName {
 	$localSettingsFilePath = Get-FirefoxLocalSettingsFile
 	$content = if (Test-Path $localSettingsFilePath) { Get-Content $localSettingsFilePath } else { $null }
 	$filename = $content | ForEach-Object {
-		if ($_ -match "^pref\(`"general\.config\.filename`",\s?`"([\w\-. ]+\.cfg)`"\);") {
+		if ($_ -match "^pref\s*\(\s*`"general\.config\.filename`"\s*,\s*`"([\w\-. ]+\.cfg)`"\s*\);") {
 			return $Matches[1]
 		}
 		return $null
@@ -538,10 +537,11 @@ function Get-FirefoxLockPrefs {
 		return $null
 	}
 
-	$regex = "^lockPref\s*\(\s*`"([\w.-]+)`"\s*,\s*({0}|{1}|{2})\s*\);" -f @(
+	$regex = "^\s*lockPref\s*\(\s*(?<quote>[`"'])(?<name>[\w.-]+)\k<quote>\s*,\s*({0}|{1}|{2}|{3})\s*\);" -f @(
 		"(?<bool>true|false)"
-		"(?<number>\d+)"
+		"(?<number>-?\d+)"
 		"`"(?<string>(\\.|[^`"\\])*)`""
+		"'(?<string>(\\.|[^'\\])*)'"
 	)
 
 	$currentLockPrefs = Get-Content (Get-FirefoxMozillaCfgFile) | ForEach-Object {
@@ -557,11 +557,13 @@ function Get-FirefoxLockPrefs {
 				$value = $Matches["string"]
 			}
 
-			[LockPrefSetting]@{ Name = $Matches[1]; Value = $value }
+			[LockPrefSetting]@{ Name = $Matches["name"]; Value = $value }
 		}
 	} | Where-Object { $null -ne $_ }
 
-	return $currentLockPrefs
+	# return an empty array (not $null) if the file exists but contains no lockPref,
+	# so that callers can distinguish it from a missing file
+	return ,@($currentLockPrefs)
 }
 #endregion
 
