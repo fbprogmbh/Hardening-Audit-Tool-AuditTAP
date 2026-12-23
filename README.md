@@ -23,7 +23,11 @@ ATAPHtmlReport:\
 	</table>
 </div>
 
-
+<p align="center">
+	<img src="https://github.com/user-attachments/assets/24d2a15b-de0c-4689-a0a8-2d15ac8836b1" width="20%" />
+	&nbsp;&nbsp;&nbsp;&nbsp;
+	<img src="https://github.com/user-attachments/assets/9e084ac9-8704-4434-b077-ce313dd51f64" width="20%" />
+</p>
 
 ## Table of contents
 
