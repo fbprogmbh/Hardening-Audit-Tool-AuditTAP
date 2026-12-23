@@ -7,7 +7,8 @@ This section is dedicated to an ever-growing list of frequently asked questions
   - [Can we add specific exclusions to be more compliant?](#can-we-add-specific-exclusions-to-be-more-compliant-back-to-toc)
   - [When downloading my anti virus scanner detects malicious behavior. What does that mean?](#when-downloading-my-anti-virus-scanner-detects-malicious-behavior-what-does-that-mean)
   - [Why is PowerShell console stating commandlet "Save-ATAPHtmlReport" was not found in the module "ATAPAuditor"?](#why-is-powershell-console-stating-commandlet-save-ataphtmlreport-was-not-found-in-the-module-atapauditor-back-to-toc)
-  - [How long does it take to create a report from AuditTAP?](#how-long-does-it-take-to-create-a-report-from-audittap)
+  - [How long does it take to create a report from AuditTAP?](#how-long-does-it-take-to-create-a-report-from-audittap-back-to-toc)
+  - [Can AuditTAP run when Constrained Language mode in PowerShell is active?](can-audittap-run-when-constrained-language-mode-in-powershell-is-active-back-to-toc)
 
 
 #### When printing html to PDF, color-scheme-formatting is lost [[Back to TOC]](https://github.com/fbprogmbh/Audit-Test-Automation/blob/master/FAQ/readme.md#table-of-contents)
@@ -44,8 +45,11 @@ The following Screenshot shows error and solution:
 
 
 
-#### How long does it take to create a report from AuditTAP?
+#### How long does it take to create a report from AuditTAP?  [[Back to TOC]](https://github.com/fbprogmbh/Audit-Test-Automation/blob/master/FAQ/readme.md#table-of-contents)
 Depending on the size of the report you want to create, the time it takes to create varies. Here are some measurements:
 * ~ 50 seconds (Google Chrome) 
 * ~ 2 minutes 30 seconds (Microsoft Windows 10)
 Each Audit-Test takes some time and depending on the amount of tests, the final report needs some time to finalise.
+
+#### Can AuditTAP run when Constrained Language mode in PowerShell is active?  [[Back to TOC]](https://github.com/fbprogmbh/Audit-Test-Automation/blob/master/FAQ/readme.md#table-of-contents)
+As of now this is not the case. We are currently working on a solution to allow AuditTAP to run even when PowerShell is set to Constrained Language mode.
