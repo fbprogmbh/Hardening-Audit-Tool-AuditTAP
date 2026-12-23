@@ -45,11 +45,11 @@ The following Screenshot shows error and solution:
 
 
 
-#### How long does it take to create a report from AuditTAP?  [[Back to TOC]](https://github.com/fbprogmbh/Audit-Test-Automation/blob/master/FAQ/readme.md#table-of-contents)
+#### How long does it take to create a report from AuditTAP? [[Back to TOC]](https://github.com/fbprogmbh/Audit-Test-Automation/blob/master/FAQ/readme.md#table-of-contents)
 Depending on the size of the report you want to create, the time it takes to create varies. Here are some measurements:
 * ~ 50 seconds (Google Chrome) 
 * ~ 2 minutes 30 seconds (Microsoft Windows 10)
 Each Audit-Test takes some time and depending on the amount of tests, the final report needs some time to finalise.
 
-#### Can AuditTAP run when Constrained Language mode in PowerShell is active?  [[Back to TOC]](https://github.com/fbprogmbh/Audit-Test-Automation/blob/master/FAQ/readme.md#table-of-contents)
+#### Can AuditTAP run when Constrained Language mode in PowerShell is active? [[Back to TOC]](https://github.com/fbprogmbh/Audit-Test-Automation/blob/master/FAQ/readme.md#table-of-contents)
 As of now this is not the case. We are currently working on a solution to allow AuditTAP to run even when PowerShell is set to Constrained Language mode.
