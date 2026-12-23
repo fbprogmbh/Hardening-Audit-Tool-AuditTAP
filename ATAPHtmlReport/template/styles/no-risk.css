@@ -1,0 +1,4 @@
+
+body.no-risk #dashboard + .dashboard-grid {
+    grid-template-columns: minmax(0, 480px) minmax(0, 480px) minmax(0, 1fr);
+}

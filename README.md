@@ -17,13 +17,17 @@ ATAPHtmlReport:\
 			</td>
 			<td>
 
-[![ATAP](https://www.fb-pro.com/wp-content/uploads/2022/09/atap-download-button.png)](https://github.com/fbprogmbh/Audit-Test-Automation/releases/tag/v5.13.0)
+[![ATAP](https://www.fb-pro.com/wp-content/uploads/2022/09/atap-download-button.png)](https://github.com/fbprogmbh/Audit-Test-Automation/releases/tag/v6.0.0)
 			</td>
 		</tr>
 	</table>
 </div>
 
-
+<p align="center">
+	<img src="https://github.com/user-attachments/assets/24d2a15b-de0c-4689-a0a8-2d15ac8836b1" width="20%" />
+	&nbsp;&nbsp;&nbsp;&nbsp;
+	<img src="https://github.com/user-attachments/assets/9e084ac9-8704-4434-b077-ce313dd51f64" width="20%" />
+</p>
 
 ## Table of contents
 
@@ -110,7 +114,7 @@ See the [Installing a PowerShell module](https://docs.microsoft.com/en-us/PowerS
 2. If your system's security configuration prevents direct execution or access to internet based ("untrusted") files, you may need to "unblock" the file first to allow execution. 
 
 ```PowerShell
-Unblock-File -Path .\Audit-Test-Automation-5.13.0.zip -Verbose
+Unblock-File -Path .\Audit-Test-Automation-6.0.0.zip -Verbose
 ```
 The following screenshot shows the expected output:
 
@@ -119,7 +123,7 @@ The following screenshot shows the expected output:
 3. Extract the archive using PowerShell (adjust the version number as needed) or your preferred unzipping toolset.
 
 ```PowerShell
-Expand-Archive -Path ".\Audit-Test-Automation-5.13.0.zip" -DestinationPath "AuditTAP"
+Expand-Archive -Path ".\Audit-Test-Automation-6.0.0.zip" -DestinationPath "AuditTAP"
 ```
 4. Copy the `ATAPAuditor` and `ATAPHtmlReport` modules into one of the directories listed in `$env:PSModulePath` to make them accessible in PowerShell. Use the `$env:PSModulePath` command to view available directories.
 
