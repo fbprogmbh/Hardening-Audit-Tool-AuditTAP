@@ -1132,37 +1132,37 @@ else {
                 Message = "Application not installed, skipping test."
                 Status  = "None"
             }
-            else {
-                try {
-                    $regValue = Get-ItemProperty -ErrorAction Stop `
-                        -Path "Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Internet Explorer\Main\FeatureControl\FEATURE_SAFE_BINDTOOBJECT" `
-                        -Name "visio.exe" `
-                    | Select-Object -ExpandProperty "visio.exe"
+        }
+        else {
+            try {
+                $regValue = Get-ItemProperty -ErrorAction Stop `
+                    -Path "Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Internet Explorer\Main\FeatureControl\FEATURE_SAFE_BINDTOOBJECT" `
+                    -Name "visio.exe" `
+                | Select-Object -ExpandProperty "visio.exe"
 
-                    if (($regValue -ne 1)) {
-                        return @{
-                            Message = "Registry value is '$regValue'. Expected: x == 1"
-                            Status  = "False"
-                        }
-                    }
-                }
-                catch [System.Management.Automation.PSArgumentException] {
+                if (($regValue -ne 1)) {
                     return @{
-                        Message = "Registry value not found."
+                        Message = "Registry value is '$regValue'. Expected: x == 1"
                         Status  = "False"
                     }
                 }
-                catch [System.Management.Automation.ItemNotFoundException] {
-                    return @{
-                        Message = "Registry key not found."
-                        Status  = "False"
-                    }
-                }
-
+            }
+            catch [System.Management.Automation.PSArgumentException] {
                 return @{
-                    Message = "Compliant"
-                    Status  = "True"
+                    Message = "Registry value not found."
+                    Status  = "False"
                 }
+            }
+            catch [System.Management.Automation.ItemNotFoundException] {
+                return @{
+                    Message = "Registry key not found."
+                    Status  = "False"
+                }
+            }
+
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
     }
