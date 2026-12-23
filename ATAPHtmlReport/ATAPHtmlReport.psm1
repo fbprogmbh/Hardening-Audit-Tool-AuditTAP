@@ -560,6 +560,12 @@ function Get-ATAPHtmlReport {
     		$Path = Join-Path (Get-Location).Path 'AuditTAP-Report.html'
 		}
 
+		# create file name incase Path variable does not contain it
+		if (-not ($Path -match ".html")) {
+			$fileName = $Title -replace '[^\p{L}\p{N}._-]', '_'
+			$Path = Join-Path -Path $Path -ChildPath "$($fileName)_$(Get-Date -UFormat %Y%m%d_%H%M%S).html"
+		}
+
 		$outputDirectory = Split-Path -Parent $Path
 		if ($outputDirectory -and -not (Test-Path $outputDirectory)) {
 			New-Item -ItemType Directory -Force -Path $outputDirectory | Out-Null
