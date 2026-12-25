@@ -30,8 +30,7 @@ Package: \"$l_pn\" exists on the system\n - checking configuration"
             # Check if profile file exists
             if grep -Pq -- "^\h*system-db:$l_gpname\b" /etc/dconf/profile/*; then
                 l_output="$l_output\n - dconf database profile file \"$(
-                    grep -Pl
-                    -- "^\h*system-db:$l_gpname\b" /etc/dconf/profile/*
+                    grep -Pl -- "^\h*system-db:$l_gpname\b" /etc/dconf/profile/*
                 )\" exists"
             else
                 l_output2="$l_output2\n - dconf database profile isn't set"

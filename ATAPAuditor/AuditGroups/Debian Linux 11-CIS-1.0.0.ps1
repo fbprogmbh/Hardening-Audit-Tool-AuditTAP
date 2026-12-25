@@ -5,12 +5,10 @@
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-1.1.1.1.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -26,12 +24,10 @@
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-1.1.1.2.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -47,12 +43,10 @@
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-1.1.1.3.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -605,12 +599,10 @@
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-1.1.10.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -755,12 +747,10 @@ grep -Eq '^root:\$(y|[0-9])' /etc/shadow || echo 'root is locked'
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-1.5.1.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "^PASS:" -and !($result -match "^FAIL:")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -790,7 +780,7 @@ grep -Eq '^root:\$(y|[0-9])' /etc/shadow || echo 'root is locked'
     Id   = "1.5.3"
     Task = "Ensure Automatic Error Reporting is not enabled"
     Test = {
-        $command = "dpkg-query -s apport > /dev/null 2>&1 && grep -Psi --'^\h*enabled\h*=\h*[^0]\b' /etc/default/apport"
+        $command = "dpkg-query -s apport > /dev/null 2>&1 && grep -Psi -- '^\h*enabled\h*=\h*[^0]\b' /etc/default/apport"
         $result1 = bash -c $command
         $result2 = systemctl is-active apport.service | grep '^active'
         if ($result1 -eq $null -and $result2 -eq $null) {
@@ -1048,12 +1038,10 @@ grep -Eq '^root:\$(y|[0-9])' /etc/shadow || echo 'root is locked'
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-1.8.2.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -1069,12 +1057,10 @@ grep -Eq '^root:\$(y|[0-9])' /etc/shadow || echo 'root is locked'
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-1.8.3.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -1090,12 +1076,10 @@ grep -Eq '^root:\$(y|[0-9])' /etc/shadow || echo 'root is locked'
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-1.8.4.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -1111,12 +1095,10 @@ grep -Eq '^root:\$(y|[0-9])' /etc/shadow || echo 'root is locked'
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-1.8.5.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -1132,12 +1114,10 @@ grep -Eq '^root:\$(y|[0-9])' /etc/shadow || echo 'root is locked'
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-1.8.6.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -1153,12 +1133,10 @@ grep -Eq '^root:\$(y|[0-9])' /etc/shadow || echo 'root is locked'
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-1.8.7.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -1174,12 +1152,10 @@ grep -Eq '^root:\$(y|[0-9])' /etc/shadow || echo 'root is locked'
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-1.8.8.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -1195,12 +1171,10 @@ grep -Eq '^root:\$(y|[0-9])' /etc/shadow || echo 'root is locked'
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-1.8.9.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -1251,12 +1225,10 @@ grep -Eq '^root:\$(y|[0-9])' /etc/shadow || echo 'root is locked'
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-2.1.1.1.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "^- PASS:" -and !($result -match "^- FAIL:")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -1894,12 +1866,10 @@ find /etc/systemd -type f -name '*timesyncd*' -exec grep -Ehl '^NTP=|^FallbackNT
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-3.1.1.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "IPv6 is enabled on the system|ipv6 disabled") {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -1915,12 +1885,10 @@ find /etc/systemd -type f -name '*timesyncd*' -exec grep -Ehl '^NTP=|^FallbackNT
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-3.1.2.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "Wireless is not enabled") {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -1936,12 +1904,10 @@ find /etc/systemd -type f -name '*timesyncd*' -exec grep -Ehl '^NTP=|^FallbackNT
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-3.1.3.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -1957,12 +1923,10 @@ find /etc/systemd -type f -name '*timesyncd*' -exec grep -Ehl '^NTP=|^FallbackNT
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-3.1.4.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -1978,12 +1942,10 @@ find /etc/systemd -type f -name '*timesyncd*' -exec grep -Ehl '^NTP=|^FallbackNT
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-3.1.5.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -1999,12 +1961,10 @@ find /etc/systemd -type f -name '*timesyncd*' -exec grep -Ehl '^NTP=|^FallbackNT
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-3.1.6.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -2020,12 +1980,10 @@ find /etc/systemd -type f -name '*timesyncd*' -exec grep -Ehl '^NTP=|^FallbackNT
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-3.2.1.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -2041,12 +1999,10 @@ find /etc/systemd -type f -name '*timesyncd*' -exec grep -Ehl '^NTP=|^FallbackNT
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-3.2.2.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -2062,12 +2018,10 @@ find /etc/systemd -type f -name '*timesyncd*' -exec grep -Ehl '^NTP=|^FallbackNT
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-3.3.1.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -2083,12 +2037,10 @@ find /etc/systemd -type f -name '*timesyncd*' -exec grep -Ehl '^NTP=|^FallbackNT
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-3.3.2.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -2104,12 +2056,10 @@ find /etc/systemd -type f -name '*timesyncd*' -exec grep -Ehl '^NTP=|^FallbackNT
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-3.3.3.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -2125,12 +2075,10 @@ find /etc/systemd -type f -name '*timesyncd*' -exec grep -Ehl '^NTP=|^FallbackNT
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-3.3.4.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -2146,12 +2094,10 @@ find /etc/systemd -type f -name '*timesyncd*' -exec grep -Ehl '^NTP=|^FallbackNT
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-3.3.5.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -2167,12 +2113,10 @@ find /etc/systemd -type f -name '*timesyncd*' -exec grep -Ehl '^NTP=|^FallbackNT
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-3.3.6.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -2188,12 +2132,10 @@ find /etc/systemd -type f -name '*timesyncd*' -exec grep -Ehl '^NTP=|^FallbackNT
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-3.3.7.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -2209,12 +2151,10 @@ find /etc/systemd -type f -name '*timesyncd*' -exec grep -Ehl '^NTP=|^FallbackNT
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-3.3.8.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -2230,12 +2170,10 @@ find /etc/systemd -type f -name '*timesyncd*' -exec grep -Ehl '^NTP=|^FallbackNT
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-3.3.9.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -2384,9 +2322,9 @@ find /etc/systemd -type f -name '*timesyncd*' -exec grep -Ehl '^NTP=|^FallbackNT
             }
         }
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
-        $path = $parentPath + "/Helpers/ShellScripts/CIS-Ubuntu22.04_LTS-3.5.1.6.sh"
+        $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-3.5.1.6.sh"
         $result = bash $path
-        if ($result -eq $null) {
+        if ((Test-Path $path) -and $result -eq $null) {
             return @{
                 Message = "Compliant"
                 Status  = "True"
@@ -3092,7 +3030,7 @@ SUDO_LOG_FILE_ESCAPED=$(grep -r logfile /etc/sudoers* | sed -e 's/.*logfile=//;s
         $result1 = bash $path1 | grep "Warning"
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path2 = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-4.1.3.6-B.sh"
-        $result2 = bash $path2 | grep "Warning"
+        $result2 = bash $path2 | grep -E "Warning|ERROR"
         if ($result1 -eq $null -and $result2 -eq $null) {
             return @{
                 Message = "Compliant"
@@ -3163,11 +3101,11 @@ SUDO_LOG_FILE_ESCAPED=$(grep -r logfile /etc/sudoers* | sed -e 's/.*logfile=//;s
     Task = "Ensure session initiation information is collected"
     Test = {
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
-        $path1 = $parentPath + "/Helpers/ShellScripts/CIS-Ubuntu22.04_LTS-4.1.3.11_1.sh"
+        $path1 = $parentPath + "/Helpers/ShellScripts/Ubuntu22.04_Debian12/4.1.3.11_1.sh"
         $result11 = bash $path1 | grep "\-w /var/run/utmp -p wa -k session"
         $result12 = bash $path1 | grep "\-w /var/log/wtmp -p wa -k session"
         $result13 = bash $path1 | grep "\-w /var/log/btmp -p wa -k session"
-        $path2 = $parentPath + "/Helpers/ShellScripts/CIS-Ubuntu22.04_LTS-4.1.3.11_2.sh"
+        $path2 = $parentPath + "/Helpers/ShellScripts/Ubuntu22.04_Debian12/4.1.3.11_2.sh"
         $result21 = bash $path2 | grep "\-w /var/run/utmp -p wa -k session"
         $result22 = bash $path2 | grep "\-w /var/log/wtmp -p wa -k session"
         $result23 = bash $path2 | grep "\-w /var/log/btmp -p wa -k session"
@@ -3188,10 +3126,10 @@ SUDO_LOG_FILE_ESCAPED=$(grep -r logfile /etc/sudoers* | sed -e 's/.*logfile=//;s
     Task = "Ensure login and logout events are collected"
     Test = {
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
-        $path1 = $parentPath + "/Helpers/ShellScripts/CIS-Ubuntu22.04_LTS-4.1.3.12_1.sh"
+        $path1 = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-4.1.3.12-A.sh"
         $result11 = bash $path1 | grep "\-w /var/log/lastlog -p wa -k logins"
         $result12 = bash $path1 | grep "\-w /var/run/faillock -p wa -k logins"
-        $path2 = $parentPath + "/Helpers/ShellScripts/CIS-Ubuntu22.04_LTS-4.1.3.12_2.sh"
+        $path2 = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-4.1.3.12-B.sh"
         $result21 = bash $path2 | grep "\-w /var/log/lastlog -p wa -k logins"
         $result22 = bash $path2 | grep "\-w /var/run/faillock -p wa -k logins"
         if ($result11 -ne $null -and $result12 -ne $null -and $result21 -ne $null -and $result22 -ne $null) {
@@ -3211,10 +3149,10 @@ SUDO_LOG_FILE_ESCAPED=$(grep -r logfile /etc/sudoers* | sed -e 's/.*logfile=//;s
     Task = "Ensure events that modify the system's Mandatory Access Controls are collected"
     Test = {
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
-        $path1 = $parentPath + "/Helpers/ShellScripts/CIS-Ubuntu22.04_LTS-4.1.3.14_1.sh"
+        $path1 = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-4.1.3.14-A.sh"
         $result11 = bash $path1 | grep "\-w /etc/apparmor/ -p wa -k MAC-policy"
         $result12 = bash $path1 | grep "\-w /etc/apparmor.d/ -p wa -k MAC-policy"
-        $path2 = $parentPath + "/Helpers/ShellScripts/CIS-Ubuntu22.04_LTS-4.1.3.14_2.sh"
+        $path2 = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-4.1.3.14-B.sh"
         $result21 = bash $path2 | grep "\-w /etc/apparmor/ -p wa -k MAC-policy"
         $result22 = bash $path2 | grep "\-w /etc/apparmor.d/ -p wa -k MAC-policy"
         if ($result11 -ne $null -and $result12 -ne $null -and $result21 -ne $null -and $result22 -ne $null) {
@@ -3718,27 +3656,7 @@ find /etc/audit/ -type f \( -name '*.conf' -o -name '*.rules' \) ! -group root
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-4.2.3.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
-            }
-        }
-        return @{
-            Message = "Not-Compliant"
-            Status  = "False"
-        }
-    }
-}
-[AuditTest] @{
-    Id   = "4.2.2.7"
-    Task = "Ensure rsyslog is not configured to receive logs from a remote client"
-    Test = {
-        $test1 = grep '$ModLoad imtcp' /etc/rsyslog.conf /etc/rsyslog.d/*.conf
-        $test2 = grep '$InputTCPServerRun' /etc/rsyslog.conf /etc/rsyslog.d/*.conf
-        if ($test1 -eq $null -and $test2 -eq $null) { 
+        if ($result -match "^- PASS" -and !($result -match "^- FAIL")) {
             return @{
                 Message = "Compliant"
                 Status  = "True"
@@ -3949,12 +3867,10 @@ find /etc/audit/ -type f \( -name '*.conf' -o -name '*.rules' \) ! -group root
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-5.2.2.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "\*\* PASS" -and !($result -match "\*\* FAIL")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -3985,7 +3901,7 @@ find /etc/audit/ -type f \( -name '*.conf' -o -name '*.rules' \) ! -group root
     Task = "Ensure SSH access is limited"
     Test = {
         try {
-            $result = bash -c "/usr/sbin/sshd -T -C user=root -C host="$(hostname)" -C addr="$(grep $(hostname) /etc/hosts | awk '{print $1}')" | grep -Ei '^\s*(allow|deny)(users|groups)\s+\S+'"
+            $result = /usr/sbin/sshd -T -C user=root -C host="$(hostname)" -C addr="$(grep $(hostname) /etc/hosts | awk '{print $1}')" | grep -Ei '^\s*(allow|deny)(users|groups)\s+\S+'
             if ($result -match "allowusers" -or $result -match "allowgroups" -or $result -match "denyusers" -or $result -match "denygroups") {
                 return @{
                     Message = "Compliant"
@@ -4311,7 +4227,7 @@ find /etc/audit/ -type f \( -name '*.conf' -o -name '*.rules' \) ! -group root
             $test1 = /usr/sbin/sshd -T -C user=root -C host="$(hostname)" -C addr="$(grep $(hostname) /etc/hosts | awk '{print $1}')" | grep -i maxsessions | cut -d ' ' -f 2
             
             try {
-                $test2 = grep -Eis '^\s*MaxSessions\s+(1[1-9]|[2-9][0-9]|[1-9][0-9][0-9]+)'/etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf
+                $test2 = grep -Eis '^\s*MaxSessions\s+(1[1-9]|[2-9][0-9]|[1-9][0-9][0-9]+)' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf
             }
             catch {
                 return @{
@@ -4319,7 +4235,7 @@ find /etc/audit/ -type f \( -name '*.conf' -o -name '*.rules' \) ! -group root
                     Status  = "False"
                 }
             }
-            if ($test1 -le 10 -and $test2 -eq $null) {
+            if ($test1 -match '^\d+$' -and [int]$test1 -le 10 -and $test2 -eq $null) {
                 return @{
                     Message = "Compliant"
                     Status  = "True"
@@ -4353,7 +4269,7 @@ find /etc/audit/ -type f \( -name '*.conf' -o -name '*.rules' \) ! -group root
                     Status  = "False"
                 }
             }
-            if (($test1 -ge 1 -and $test1 -le 60) -and $test2 -eq $null) {
+            if (($test1 -match '^\d+$' -and [int]$test1 -ge 1 -and [int]$test1 -le 60) -and $test2 -eq $null) {
                 return @{
                     Message = "Compliant"
                     Status  = "True"
@@ -4524,7 +4440,7 @@ dpkg-query -W sudo sudo-ldap > /dev/null 2>&1 && dpkg-query -W -f='${binary:Pack
     Id   = "5.4.1"
     Task = "Ensure password creation requirements are configured"
     Test = {
-        $test1 = grep '^\s*minlen\s*' /etc/security/pwquality.confsu
+        $test1 = grep '^\s*minlen\s*' /etc/security/pwquality.conf
         if ($test1 -match 'minlen = 14') { 
             return @{
                 Message = "Compliant"
@@ -4561,12 +4477,10 @@ dpkg-query -W sudo sudo-ldap > /dev/null 2>&1 && dpkg-query -W -f='${binary:Pack
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-5.4.5.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ((Test-Path $path) -and $result -eq $null) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -4579,8 +4493,8 @@ dpkg-query -W sudo sudo-ldap > /dev/null 2>&1 && dpkg-query -W -f='${binary:Pack
     Id   = "5.5.1.1"
     Task = "Ensure minimum days between password changes is configured"
     Test = {
-        $test1 = grep -E '^[[:space:]]*PASS_MIN_DAYS[[:space:]]+' /etc/login.defs | grep -v '^#'
-        if ($test1 -ge 1) {
+        $test1 = grep -Po '^\s*PASS_MIN_DAYS\s+\K\d+' /etc/login.defs | tail -n 1
+        if ($test1 -match '^\d+$' -and [int]$test1 -ge 1) {
             return @{
                 Message = "Compliant"
                 Status  = "True"
@@ -4614,8 +4528,8 @@ dpkg-query -W sudo sudo-ldap > /dev/null 2>&1 && dpkg-query -W -f='${binary:Pack
     Id   = "5.5.1.3"
     Task = "Ensure password expiration warning days is 7 or more"
     Test = {
-        $test1 = grep PASS_WARN_AGE /etc/login.defs | cut -d ' ' -f2
-        if ($test1 -ge 7) {
+        $test1 = grep -Po '^\s*PASS_WARN_AGE\s+\K\d+' /etc/login.defs | tail -n 1
+        if ($test1 -match '^\d+$' -and [int]$test1 -ge 7) {
             return @{
                 Message = "Compliant"
                 Status  = "True"
@@ -4632,7 +4546,7 @@ dpkg-query -W sudo sudo-ldap > /dev/null 2>&1 && dpkg-query -W -f='${binary:Pack
     Task = "Ensure inactive password lock is 30 days or less"
     Test = {
         $test1 =  /usr/sbin/useradd -D | grep INACTIVE | cut -d '=' -f2
-        if ($test1 -le 30) {
+        if ($test1 -match '^\d+$' -and [int]$test1 -le 30) {
             return @{
                 Message = "Compliant"
                 Status  = "True"
@@ -4649,9 +4563,9 @@ dpkg-query -W sudo sudo-ldap > /dev/null 2>&1 && dpkg-query -W -f='${binary:Pack
     Task = "Ensure all users last password change date is in the past"
     Test = {
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
-        $path = $parentPath + "/Helpers/ShellScripts/CIS-Ubuntu22.04_LTS-5.5.1.5.sh"
+        $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-5.5.1.5.sh"
         $result = bash $path
-        if ($result -eq $null) {
+        if ((Test-Path $path) -and $result -eq $null) {
             return @{
                 Message = "Compliant"
                 Status  = "True"
@@ -4667,9 +4581,10 @@ dpkg-query -W sudo sudo-ldap > /dev/null 2>&1 && dpkg-query -W -f='${binary:Pack
     Id   = "5.5.2"
     Task = "Ensure system accounts are secured"
     Test = {
-        $test1 = awk -F: '$1!~/(root|sync|shutdown|halt|^\+)/ && $3<'"$(awk '/^\s*UID_MIN/{print $2}' /etc/login.defs)"' && $7!~/((\/usr)?\/sbin\/nologin)/ && $7!~/(\/bin)?\/false/ {print}' /etc/passwd
-        $test2 = awk -F: '($1!~/(root|^\+)/ && $3<'"$(awk '/^\s*UID_MIN/{print $2}' /etc/login.defs)"') {print $1}' /etc/passwd | xargs -I '{}' passwd -S '{}' | awk '($2!~/LK?/) {print $1}'
-        if ($test1 -eq $null -and $test2 -eq $null) {
+        $parentPath = Split-Path -Parent -Path $PSScriptRoot
+        $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-5.5.2.sh"
+        $result = bash $path
+        if ((Test-Path $path) -and $result -eq $null) {
             return @{
                 Message = "Compliant"
                 Status  = "True"
@@ -4703,7 +4618,7 @@ dpkg-query -W sudo sudo-ldap > /dev/null 2>&1 && dpkg-query -W -f='${binary:Pack
     Task = "Ensure default user umask is 027 or more restrictive"
     Test = {
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
-        $path = $parentPath + "/Helpers/ShellScripts/CIS-Ubuntu22.04_LTS-5.5.4.sh"
+        $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-5.5.4.sh"
         $result = bash $path
         $test2 = grep -RPi '(^|^[^#]*)\s*umask\s+([0-7][0-7][01][0-7]\b|[0-7][0-7][0-7][0-6]\b|[0-7][01][0-7]\b|[0-7][0-7][0-6]\b|(u=[rwx]{0,3},)?(g=[rwx]{0,3},)?o=[rwx]+\b|(u=[rwx]{1,3},)?g=[^rx]{1,3}(,o=[rwx]{0,3})?\b)' /etc/login.defs /etc/profile* /etc/bash.bashrc*
         if ($result -match "Default user umask is set" -and $test2 -eq $null) {
@@ -4725,12 +4640,10 @@ dpkg-query -W sudo sudo-ldap > /dev/null 2>&1 && dpkg-query -W -f='${binary:Pack
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-5.5.5.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "^PASSED" -and !($result -match "^FAILED")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -5115,9 +5028,9 @@ df --local -P | awk {'if (NR!=1) print $6'} | xargs -I '{}' find '{}' -xdev -nou
     Task = "Ensure root PATH Integrity"
     Test = {
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
-        $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-6.2.9.sh"
+        $path = $parentPath + "/Helpers/ShellScripts/RHEL9/CIS100_RHEL9_628.sh"
         $result = bash $path
-        if ($result -eq $null) {
+        if ((Test-Path $path) -and $result -eq $null) {
             return @{
                 Message = "Compliant"
                 Status  = "True"
@@ -5153,12 +5066,10 @@ df --local -P | awk {'if (NR!=1) print $6'} | xargs -I '{}' find '{}' -xdev -nou
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-6.2.11.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "^- ?PASSED" -and !($result -match "^- ?FAILED")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -5174,12 +5085,10 @@ df --local -P | awk {'if (NR!=1) print $6'} | xargs -I '{}' find '{}' -xdev -nou
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-6.2.12.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "^- ?PASSED" -and !($result -match "^- ?FAILED")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -5195,12 +5104,10 @@ df --local -P | awk {'if (NR!=1) print $6'} | xargs -I '{}' find '{}' -xdev -nou
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-6.2.13.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "^- ?PASSED" -and !($result -match "^- ?FAILED")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -5216,12 +5123,10 @@ df --local -P | awk {'if (NR!=1) print $6'} | xargs -I '{}' find '{}' -xdev -nou
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-6.2.14.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "^- ?PASSED" -and !($result -match "^- ?FAILED")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -5237,12 +5142,10 @@ df --local -P | awk {'if (NR!=1) print $6'} | xargs -I '{}' find '{}' -xdev -nou
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-6.2.15.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "^- ?PASSED" -and !($result -match "^- ?FAILED")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -5258,12 +5161,10 @@ df --local -P | awk {'if (NR!=1) print $6'} | xargs -I '{}' find '{}' -xdev -nou
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-6.2.16.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "^- ?PASSED" -and !($result -match "^- ?FAILED")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
@@ -5279,12 +5180,10 @@ df --local -P | awk {'if (NR!=1) print $6'} | xargs -I '{}' find '{}' -xdev -nou
         $parentPath = Split-Path -Parent -Path $PSScriptRoot
         $path = $parentPath + "/Helpers/ShellScripts/Debian_11/CIS-Debian-6.2.17.sh"
         $result = bash $path
-        foreach ($line in $result) {
-            if (!($line -match "PASS")) {
-                return @{
-                    Message = "Compliant"
-                    Status  = "True"
-                }
+        if ($result -match "^- ?PASSED" -and !($result -match "^- ?FAILED")) {
+            return @{
+                Message = "Compliant"
+                Status  = "True"
             }
         }
         return @{
