@@ -71,7 +71,7 @@
 					AuditInfos = Test-AuditGroup "Microsoft Windows Server 2016-DISA-V1R12#SecurityOptions"
 				},
 				[ReportSection] @{
-					Title = "Registry Permissions"
+					Title = "Registry Settings/Group Policies"
 					AuditInfos = Test-AuditGroup "Microsoft Windows Server 2016-DISA-V1R12#RegistrySettings"
 				},
 				[ReportSection] @{

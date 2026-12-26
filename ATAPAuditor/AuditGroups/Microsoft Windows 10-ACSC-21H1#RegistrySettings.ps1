@@ -2999,35 +2999,37 @@ $windefrunning = CheckWindefRunning
             }
         }
         catch [System.Management.Automation.PSArgumentException], [System.Management.Automation.ItemNotFoundException] {
-            try {
-                $regValue3 = Get-ItemProperty -ErrorAction Stop `
-                    -Path "Registry::HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\WindowsUpdate\AU" `
-                    -Name "AllowMUUpdateService" `
-                | Select-Object -ExpandProperty "AllowMUUpdateService"
-                $regValue4 = Get-ItemProperty -ErrorAction Stop `
-                    -Path "Registry::HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\WindowsUpdate\AU" `
-                    -Name "NoAutoUpdate" `
-                | Select-Object -ExpandProperty "NoAutoUpdate"
-                if ($regValue3 -eq 1 -and $regValue4 -eq 0) {
-                    return @{
-                        Message = "Compliant"
-                        Status  = "True"
-                    }
-                }
-            }    
-            catch [System.Management.Automation.PSArgumentException], [System.Management.Automation.ItemNotFoundException] {
+            # Not configured this way, check the policy settings below
+        }
+        try {
+            $regValue3 = Get-ItemProperty -ErrorAction Stop `
+                -Path "Registry::HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\WindowsUpdate\AU" `
+                -Name "AllowMUUpdateService" `
+            | Select-Object -ExpandProperty "AllowMUUpdateService"
+            $regValue4 = Get-ItemProperty -ErrorAction Stop `
+                -Path "Registry::HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\WindowsUpdate\AU" `
+                -Name "NoAutoUpdate" `
+            | Select-Object -ExpandProperty "NoAutoUpdate"
+            if ($regValue3 -eq 1 -and $regValue4 -eq 0) {
                 return @{
-                    Message = "At least one of the following ways aren't configured correctly. <br>
-                    Configure these to paths to get compliance: <br>
-                    HKEY_LOCAL_MACHINE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Services:DefaultService = 7971f918-a847-4430-9279-4a52d1efe18d <br>
-                    HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Services\7971F918-A847-4430-9279-4A52D1EFE18D:RegisteredWithAU = 1 <br>
-                    OR configure these: <br>
-                    HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\WindowsUpdate\AU:AllowMUUpdateService = 1 <br>
-                    HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\WindowsUpdate\AU:NoAutoUpdate = 0
-                    "
-                    Status  = "False"
+                    Message = "Compliant"
+                    Status  = "True"
                 }
-            }        
+            }
+        }
+        catch [System.Management.Automation.PSArgumentException], [System.Management.Automation.ItemNotFoundException] {
+            # Not configured this way either
+        }
+        return @{
+            Message = "At least one of the following ways aren't configured correctly. <br>
+            Configure these to paths to get compliance: <br>
+            HKEY_LOCAL_MACHINE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Services:DefaultService = 7971f918-a847-4430-9279-4a52d1efe18d <br>
+            HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Services\7971F918-A847-4430-9279-4A52D1EFE18D:RegisteredWithAU = 1 <br>
+            OR configure these: <br>
+            HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\WindowsUpdate\AU:AllowMUUpdateService = 1 <br>
+            HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\WindowsUpdate\AU:NoAutoUpdate = 0
+            "
+            Status  = "False"
         }
     }
 }
@@ -10476,7 +10478,7 @@ $windefrunning = CheckWindefRunning
     Test = {
         try {
             $status = get-service -name pcasvc -ErrorAction Stop
-            if($status.Status -ne "Stopped"){
+            if($status.StartType -eq "Disabled"){
                 return @{
                     Message = "Compliant - AppCompat Service is disabled (no inventory data will be collected)."
                     Status = "True"
@@ -10506,7 +10508,7 @@ $windefrunning = CheckWindefRunning
                 Status  = "False"
             }
         }
-        catch [System.SystemException]{
+        catch [Microsoft.PowerShell.Commands.ServiceCommandException]{
             return @{
                 Message = "Service not found!"
                 Status = "True"
@@ -10525,7 +10527,7 @@ $windefrunning = CheckWindefRunning
     Test = {
         try {
             $status = get-service -name pcasvc -ErrorAction Stop
-            if($status.Status -ne "Stopped"){
+            if($status.StartType -eq "Disabled"){
                 return @{
                     Message = "Compliant - AppCompat Service is disabled (no inventory data will be collected)."
                     Status = "True"
@@ -10555,7 +10557,7 @@ $windefrunning = CheckWindefRunning
                 Status  = "False"
             }
         }
-        catch [System.SystemException]{
+        catch [Microsoft.PowerShell.Commands.ServiceCommandException]{
             return @{
                 Message = "Service not found!"
                 Status = "True"
